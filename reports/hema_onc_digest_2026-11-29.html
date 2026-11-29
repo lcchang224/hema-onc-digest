@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-11-29</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b { color: var(--accent2); }
+.other-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-11-29 04:15 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>22</b> articles</span>
+  <span>📚 <b>6</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>1</b> set aside</span>
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 T-cell lymphoma</span> <a href="#a-14">Management of advanced mycosis fungoides and Sézary Syndrome: International Recommendations for systemic treatments and allogeneic hematopoietic cell transplantation from the European Hematology Association, the EORTC Cutaneous Lymphoma Tumours Group, the International Society for Cutaneous Lymphoma, and the Lymphoma Working Party of the EBMT</a> <span class="radar-journal">· HemaSphere</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-british-journal-of-haematology">British Journal of Haematology <span style="opacity:.6">(2)</span></a><a href="#j-clinical-lymphoma-myeloma-leukemia">Clinical Lymphoma Myeloma &amp; Leukemia <span style="opacity:.6">(2)</span></a><a href="#j-hemasphere">HemaSphere <span style="opacity:.6">(11)</span></a><a href="#j-lancet-haematology">Lancet Haematology <span style="opacity:.6">(1)</span></a><a href="#j-lancet-oncology">Lancet Oncology <span style="opacity:.6">(1)</span></a><a href="#j-transplantation-and-cellular-therapy">Transplantation and Cellular Therapy <span style="opacity:.6">(5)</span></a></div>
+</div>
+<div class="journal-section" id="j-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-11-28</span><span class="badge">DOI: 10.1111/bjh.70926</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70926" target="_blank" rel="noopener">Travel burden and related costs of fixed duration versus treat‐to‐progression bispecific antibodies for relapsed/refractory non‐Hodgkin lymphoma in the United States</a>
+  </div>
+  <p class="article-authors">Frosch Z, Masaquel A, Ma E, Zuk E et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-11-27</span><span class="badge">DOI: 10.1111/bjh.70972</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70972" target="_blank" rel="noopener">Core serum proteome profiling in anti‐ CD19 CAR ‐T recipients: A proof‐of‐concept longitudinal unsupervised study</a>
+  </div>
+  <p class="article-authors">Tomasik J, Thetchinamoorthy K, Wierzbicka D, Tomaszewska A et al.</p>
+  <p class="article-summary">Proof-of-concept longitudinal unsupervised profiling of the abundant serum proteome in anti-CD19 CAR-T recipients to find subgroups linked to CRS and non-response.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用血清蛋白質體預測 CRS 跟反應，如果成功就能提早介入，超有潛力啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>proof-of-concept 的意思通常是「樣本很少但我們很興奮」，先不要急著下醫囑喔。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-clinical-lymphoma-myeloma-leukemia">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Clinical Lymphoma Myeloma &amp; Leukemia</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.clml.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.clml.2026.11.018" target="_blank" rel="noopener">Favorable long-term outcomes and high radiotherapy response in gastric MALT lymphoma: a 20-year single-center cohort</a>
+  </div>
+  <p class="article-authors">Chen K, Liu L, Wang Z, Zhang Q et al.</p>
+  <p class="article-summary">In a 293-patient, 20-year single-centre cohort of gastric MALT lymphoma, radiotherapy responses and long-term survival were favorable; age, stage and HBsAg status informed prognosis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>二十年的長期追蹤加上 B 肝資料，很有台灣特色，放療效果也很漂亮喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>惰性淋巴瘤的結果好看是應該的啦，不然怎麼叫惰性，不過這個追蹤時間真的很有誠意。</div></div>
+</div>
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.clml.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.clml.2026.11.005" target="_blank" rel="noopener">V-RULES: Real-World Effectiveness and Safety of CPX-351 for First-Line Treatment of Therapy-Related Acute Myeloid Leukemia (AML) or AML with Myelodysplasia-Related Changes in the US</a>
+  </div>
+  <p class="article-authors">LeBlanc T, Lai C, Ali A, Chan O et al.</p>
+  <p class="article-summary">Retrospective US study of 161 patients receiving first-line CPX-351 for t-AML or AML-MRC, evaluating real-world effectiveness and safety.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>真實世界的 CPX-351 數據跟 pivotal trial 對照，臨床決策更有底氣了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>回溯性分析加真實世界，結論大概就是「還不錯，但不要期待奇蹟」吧。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-hemasphere">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">HemaSphere</span>
+    <span class="journal-count">11</span>
+  </div>
+  
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70489</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70489" target="_blank" rel="noopener">Chimeric antigen receptor T‐cell therapy as a cure for large B‐cell lymphoma</a>
+  </div>
+  <p class="article-authors">Wallace D, Gupta Y, Casulo C, Osborne W</p>
+  <p class="article-summary">Review of CAR T-cell therapy as a potentially curative option for relapsed or refractory large B-cell lymphoma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>整理得很完整，帶 LBCL 的 CAR-T 治療討論會時超好用的！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>「cure」這個字放在標題，審稿人大概也要先深呼吸一下吧。</div></div>
+</div>
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70529</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70529" target="_blank" rel="noopener">LZTR1 functions as a two‐hit tumor suppressor in childhood acute lymphoblastic leukemia</a>
+  </div>
+  <p class="article-authors">Bonnard A, Caye‐Eude A, Arfeuille C, Drunat S et al.</p>
+  <p class="article-summary">Screening 1587 children with ALL identified LZTR1 variants, and the study supports LZTR1 as a two-hit tumor suppressor in childhood ALL via RAS regulation.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把 Noonan 症候群跟兒童 ALL 的 RAS 機制串起來，很漂亮的基礎研究耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又一個要加進 germline 檢測清單的基因，我們的 panel 又要變長囉。</div></div>
+</div>
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70531</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70531" target="_blank" rel="noopener">Fixed‐duration glofitamab in patients with relapsed or refractory follicular lymphoma: Results from a Phase 1/2 study</a>
+  </div>
+  <p class="article-authors">Morschhauser F, Falchi L, Carlo‐Stella C, Bachy E et al.</p>
+  <p class="article-summary">Phase 1/2 study of fixed-duration glofitamab, a CD20xCD3 bispecific, in R/R follicular lymphoma after at least two prior therapies, reporting efficacy and safety.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>固定療程的雙特異性抗體，FL 病人不用一直治療，生活品質更好喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>CRS 又是老朋友了，記得 obinutuzumab 先打，不然會被它嚇到齁。</div></div>
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70514</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70514" target="_blank" rel="noopener">Infections and their determinants in patients with non‐Hodgkin lymphoma receiving bispecific T‐cell antibodies: Results from an international multicenter cohort study</a>
+  </div>
+  <p class="article-authors">Shahid Z, Okwali M, Joseph A, Nemirovsky D et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70503</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70503" target="_blank" rel="noopener">Improved multistate survival in younger AML patients over time</a>
+  </div>
+  <p class="article-authors">Hermans S, Versluis J, Ossenkoppele G, Vellenga E et al.</p>
+  <p class="article-summary">Analysis of six HOVON-SAKK RCTs in younger AML patients shows OS improved over time, and examines whether CR rates and post-remission treatment explain the gain.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>三十年的資料終於看到進步的原因，AML 同仁們可以安心一點啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>每個 RCT 單獨看都沒贏，合起來卻有進步，統計學真的很神奇欸。</div></div>
+</div>
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70540</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70540" target="_blank" rel="noopener">EHA Guidelines for the use and reporting of patient‐reported outcomes in clinical trials of classical Philadelphia chromosome‐negative myeloproliferative neoplasms</a>
+  </div>
+  <p class="article-authors">Oliva E, Ionova T, Sobas M, Loeffelhardt P et al.</p>
+  <p class="article-summary">EHA consensus guidelines on using and reporting patient-reported outcomes in clinical trials of Ph-negative MPNs (MF, PV, ET).</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有 MPN 的 PRO 統一標準，之後比較試驗會更清楚！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>症狀量表那麼多種，終於有人出來規定怎麼用了，感謝救援。</div></div>
+</div>
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70528</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70528" target="_blank" rel="noopener">Lineage switch in childhood leukemia</a>
+  </div>
+  <p class="article-authors">Daugs K, Prazmo A, Roy A, Borkhardt A</p>
+  <p class="article-summary">Review of lineage switch in pediatric acute leukemia, a rare aggressive phenotypic transformation increasingly seen with CD19-directed immunotherapy, and its biology.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>CD19 治療時代必讀的主題，對理解抗原逃逸很有幫助耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>白血病會變身，還真的是不好惹，連細胞都在演變身特攝。</div></div>
+</div>
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge radar">🎯 T-cell lymphoma</span><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70505</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70505" target="_blank" rel="noopener">Management of advanced mycosis fungoides and Sézary Syndrome: International Recommendations for systemic treatments and allogeneic hematopoietic cell transplantation from the European Hematology Association, the EORTC Cutaneous Lymphoma Tumours Group, the International Society for Cutaneous Lymphoma, and the Lymphoma Working Party of the EBMT</a>
+  </div>
+  <p class="article-authors">Onida F, Quaglino P, Scarisbrick J, Sureda A et al.</p>
+  <p class="article-summary">International recommendations from EHA, EORTC, ISCL and EBMT on systemic treatments and allogeneic transplantation for advanced mycosis fungoides and Sézary syndrome.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>四大學會聯手出指引，CTCL 的治療終於有清楚的路線圖了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>四個學會一起掛名，這份指引大概比病人的治療選擇還要有共識吧。</div></div>
+</div>
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70525</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70525" target="_blank" rel="noopener">Maladaptive DNA damage responses impair CD8 T‐cell fitness after allogeneic stem cell transplantation</a>
+  </div>
+  <p class="article-authors">Haage T, Saul D, Böttcher‐Loschinski R, Böttcher M et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70513</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70513" target="_blank" rel="noopener">Low tumor burden follicular lymphoma: The state of the art</a>
+  </div>
+  <p class="article-authors">Hapgood G, Tobin J, Kridel R, Kahl B</p>
+  <p class="article-summary">State-of-the-art review of low tumor burden follicular lymphoma, noting that trials showed no overall survival advantage for immediate treatment over watchful waiting.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>watch and wait 還是不輸，這篇整理讓門診衛教更有依據啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>結論還是「先觀察」，病人最想聽的「要不要治療」又被推回去了。</div></div>
+</div>
+<div class="article-card" id="a-17">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1002/hem3.70511</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70511" target="_blank" rel="noopener">How we treat venous thromboembolism in pregnancy in a resource‐limited setting</a>
+  </div>
+  <p class="article-authors">Nwagha T, Okoye H, Kell M, Olayemi E et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="j-lancet-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00228-0" target="_blank" rel="noopener">MK-4002, a B-cell maturation antigen-targeting T-cell engager, in relapsed or refractory multiple myeloma: a first-in-human, open-label, phase 1 study</a>
+  </div>
+  <p class="article-authors">Madan S, Costello C, Lipe B, Cowan A et al.</p>
+  <p class="article-summary">First-in-human phase 1 study of MK-4002, a trispecific BCMA-targeting T-cell engager, in relapsed/refractory myeloma, assessing safety, preliminary activity and pharmacokinetics.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>又一個 BCMA 新武器登場，RRMM 的病人又多一個選擇了，期待後續數據喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>BCMA 的 T-cell engager 已經多到可以開同學會了，這次是三特異性，名字聽起來就比較厲害齁。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-lancet-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/s1470-2045(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1470-2045(26)00450-x" target="_blank" rel="noopener">Iberdomide plus daratumumab and dexamethasone versus daratumumab, bortezomib, and dexamethasone in patients with relapsed or refractory multiple myeloma (EXCALIBER-RRMM): an open-label, randomised, controlled, phase 3 trial</a>
+  </div>
+  <p class="article-authors">Lonial S, Dimopoulos M, Gavriatopoulou M, Kim K et al.</p>
+  <p class="article-summary">Phase 3 EXCALIBER-RRMM compared iberdomide, daratumumab and dexamethasone with daratumumab, bortezomib and dexamethasone in relapsed/refractory myeloma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>口服 CELMoD 對上 DVd 的 phase 3，有機會讓不想打針的病人更輕鬆，太棒了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>跟 DVd 正面對決，這下 bortezomib 的神經病變終於有人想挑戰了吧。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">5</span>
+  </div>
+  
+<div class="article-card" id="a-18">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.jtct.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.11.041" target="_blank" rel="noopener">Characterization of infections following bispecific T-cell engager therapy in hematologic malignancies</a>
+  </div>
+  <p class="article-authors">Huang Z, Liu S, Guo Z</p>
+  <p class="article-summary">FAERS pharmacovigilance analysis (2014–2025) of infection-related adverse events with seven FDA-approved bispecific T-cell engagers in hematologic malignancies.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>BiTE 感染風險有真實世界資料了，預防用藥的討論更有根據喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>FAERS 是自願通報，數字看看就好，別太認真啦。</div></div>
+</div>
+<div class="article-card" id="a-19">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.jtct.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.11.040" target="_blank" rel="noopener">Prospective Multi-Institutional Validation of a Practical Eculizumab Dosing Regimen for Transplant-Associated Thrombotic Microangiopathy in Children and Young Adults</a>
+  </div>
+  <p class="article-authors">Jodele S, Mizuno K, Dandoy C, Vinks A et al.</p>
+  <p class="article-summary">Prospective multicentre validation of a practical eculizumab dosing regimen for transplant-associated TMA in children and young adults, addressing rapid and variable drug clearance.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>TA-TMA 的劑量終於有前瞻性驗證，對兒童移植團隊超實用！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>藥物清除快到像在跑百米，這下總算不用靠猜的劑量了。</div></div>
+</div>
+<div class="article-card" id="a-20">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.jtct.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.11.014" target="_blank" rel="noopener">Enhancing Rigor, Reproducibility, and Replicability in Biobehavioral Research: Expert Recommendations from the Biobehavioral Research Special Interest Group of ASTCT</a>
+  </div>
+  <p class="article-authors">Taylor M, Awoyinka I, Lind K, McGinn B et al.</p>
+  <p class="article-summary">ASTCT expert recommendations to improve rigor, reproducibility and replicability of biobehavioral research in transplantation and cellular therapy.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>重視心理社會研究的品質，移植病人的全人照顧會更完整！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>重現性這個老問題大家都知道，只是做起來比寫建議書難多了。</div></div>
+</div>
+<div class="article-card" id="a-21">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.047" target="_blank" rel="noopener">An Open-Label, Multicenter, Phase 2 Study to Assess the Safety and Efficacy of Burixafor (GPC-100) in Combination With Propranolol and G-CSF for the Mobilization of Hematopoietic Progenitor Cells in Multiple Myeloma Patients</a>
+  </div>
+  <p class="article-authors">Aljawai Y, Shah G, Jeong A, Ramanathan M et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-22">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/j.jtct.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.11.052" target="_blank" rel="noopener">Germline cancer risk variants occur frequently in both related and unrelated donors for allogeneic hematopoietic cell transplantation</a>
+  </div>
+  <p class="article-authors">Stubbins R, Trottier A, Coty-Fattal Z, Hattig Z et al.</p>
+  <p class="article-summary">Pathogenic or likely pathogenic germline variants occur frequently in related and unrelated allo-HCT donors, with implications for donor-derived transmission.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>提醒我們捐贈者的 germline 篩檢很重要，移植安全又進一步了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>連捐贈者都可能帶著風險基因，下次選供者要多一個煩惱囉。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>1</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-lancet-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2026-11</span><span class="badge">DOI: 10.1016/s1470-2045(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1470-2045(26)00354-2" target="_blank" rel="noopener">Global health expenditures on cancer control: a cross-sectional analysis</a>
+  </div>
+  <p class="article-authors">Figi J, Stein D, Reddy C, Nilson T et al.</p>
+  <p class="article-summary">Cross-sectional analysis that harmonised national estimates of recurrent cancer control spending worldwide and benchmarked them against cancer incidence.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>第一次把全球癌症防治支出系統性算出來，對政策討論很有幫助耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>錢花在哪裡終於有人算了，不過我們科的新藥帳單大概還是會讓數字很難看啦。</div></div>
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-11-29 04:15 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
