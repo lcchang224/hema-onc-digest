@@ -59,6 +59,16 @@ for key in keys:
         f'<ul class="days">{items}</ul></details>'
     )
 
+# Weekly must-read pages (weekly_picks.py writes them to reports/weekly/).
+weekly_files = sorted((REPORTS / "weekly").glob("hema_onc_weekly_*.html"), reverse=True)
+weekly_html = ""
+if weekly_files:
+    w_items = "\n".join(
+        f'<li><a href="weekly/{f.name}">{f.name[16:26]} 為止的一週</a></li>'
+        for f in weekly_files[:12])
+    weekly_html = (f'<details open><summary>本週必讀<span class="month-count">'
+                   f'({len(weekly_files)})</span></summary><ul class="days">{w_items}</ul></details>')
+
 today = date.today().isoformat()
 html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
@@ -71,6 +81,7 @@ html = f"""<!DOCTYPE html>
 <p>NCKUH Hematology &middot; Updated {today}</p>
 </header>
 <div class="container">
+{weekly_html}
 {"".join(html_groups)}
 </div>
 </body></html>"""

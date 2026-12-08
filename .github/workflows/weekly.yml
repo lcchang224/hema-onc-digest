@@ -1,0 +1,94 @@
+name: Weekly Must-Read
+
+on:
+  schedule:
+    # Sunday 01:23 UTC = Sunday 09:23 Taipei. Off the top of the hour on
+    # purpose: GitHub starts jobs scheduled at :00 hours late. The page covers
+    # the daily reports dated Sunday to Saturday whenever the job really starts
+    # (weekly_picks.last_saturday), so a late start does not move the window.
+    - cron: '23 1 * * 0'
+  workflow_dispatch:
+    inputs:
+      test_only:
+        description: >-
+          Test run: write to test-output/ and upload it as an artifact.
+          Nothing is committed.
+        type: boolean
+        default: false
+      end:
+        description: >-
+          Last report date of the week to build, YYYY-MM-DD
+          (blank = the most recent Saturday).
+        type: string
+        default: ''
+  # Branch testing only. A workflow that is not yet on the default branch cannot
+  # be started by hand, so a push to this branch runs it as a test run.
+  push:
+    branches: [weekly-picks]
+
+jobs:
+  weekly-picks:
+    runs-on: ubuntu-latest
+
+    env:
+      TEST_RUN: ${{ github.event_name == 'push' || inputs.test_only == true }}
+
+    permissions:
+      contents: write       # needed to commit the page back to the repo
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Same pins as digest.yml: weekly_picks imports generate_digest.
+      - name: Install dependencies
+        run: pip install httpx feedparser "anthropic>=2.10,<3"
+
+      - name: Offline checks
+        run: python test_weekly_picks.py
+
+      - name: Weekly picks
+        if: ${{ env.TEST_RUN != 'true' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          END: ${{ inputs.end }}
+        run: python weekly_picks.py --output ./reports/weekly ${END:+--end "$END"}
+
+      - name: Weekly picks (test run)
+        if: ${{ env.TEST_RUN == 'true' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          END: ${{ inputs.end }}
+        run: python weekly_picks.py --no-manifest --output ./test-output ${END:+--end "$END"}
+
+      - name: Upload test output
+        if: ${{ env.TEST_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-test-output
+          path: test-output/
+
+      - name: Build reports index
+        if: ${{ env.TEST_RUN != 'true' }}
+        run: python build_index.py
+
+      # The daily job pushes to the same branch and starts at an unpredictable
+      # time, so rebase onto whatever it pushed and try again.
+      - name: Commit page to repo
+        if: ${{ env.TEST_RUN != 'true' }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/ manifests/
+          git diff --cached --quiet && exit 0
+          git commit -m "weekly: $(date -u '+%Y-%m-%d')"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 20
+          done
+          exit 1
