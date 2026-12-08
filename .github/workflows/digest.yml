@@ -2,7 +2,11 @@ name: Daily Heme/Onc Digest
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # midnight UTC = 08:00 Taipei (UTC+8)
+    # 23:17 UTC = 07:17 Taipei. Not the top of the hour: at '0 0 * * *' GitHub
+    # started this job later every month, a median of 1.9 h late in 2026-09 and
+    # 10.3 h (once 22.5 h) in early 2026-12. Re-measure with
+    # `gh run list --workflow digest.yml --event schedule` before moving it again.
+    - cron: '17 23 * * *'
   workflow_dispatch:        # "Run workflow" button in GitHub Actions tab
     inputs:
       test_only:
@@ -70,7 +74,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add reports/ manifests/
-          git diff --cached --quiet || git commit -m "digest: $(date -u '+%Y-%m-%d')"
+          git diff --cached --quiet || git commit -m "digest: $(TZ=Asia/Taipei date '+%Y-%m-%d')"
           git push
 
 # NOTE: a "Notify lcchema-hub" step (repository_dispatch, digest-published) was

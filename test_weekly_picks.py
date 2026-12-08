@@ -75,6 +75,25 @@ def test_roundtrip(tmp: Path) -> None:
     check("roundtrip: 嘻嘻 text does not leak into the summary", "好" not in d.get("summary", "讚"))
 
 
+def test_daily_page_groups() -> None:
+    run = datetime(2026, 12, 8, 23, 17, tzinfo=timezone.utc)      # 07:17 on the 9th in Taipei
+    html = gd.render_html(_articles(), _summaries(), run, 28, TOPICS, n_meeting=7)
+    main, rest = html.split('<details class="other-block">', 1)
+    other, noabs = rest.split('<details class="noabs-block">', 1)
+    check("daily page: summarised hematology article is in the main section",
+          "Azacitidine plus venetoclax" in main)
+    check("daily page: the no-abstract article is out of the main section",
+          "A paper with no abstract at all" not in main and "A paper with no abstract at all" in noabs)
+    check("daily page: the not-hematology article stays in its own block",
+          "Checkpoint inhibitors in lung cancer" in other and "Checkpoint inhibitors" not in noabs)
+    check("daily page: counts shown", "<b>1</b> no abstract" in html
+          and "<b>7</b> meeting abstracts not shown" in html)
+    check("daily page: titled by the Taipei date", "Heme/Onc Digest · 2026-12-09" in html)
+    plain = gd.render_html(_articles(), {}, run, 28, TOPICS)
+    check("daily page: without AI nothing is collapsed as no-abstract",
+          'class="noabs-block"' not in plain and "A paper with no abstract at all" in plain)
+
+
 def test_drift_is_loud(tmp: Path) -> None:
     f = tmp / "hema_onc_digest_2026-12-04.html"
     f.write_text('<div class="article-card" id="a-0"><div class="article-title">'
@@ -161,6 +180,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         test_roundtrip(tmp)
+        test_daily_page_groups()
         test_drift_is_loud(tmp)
         test_window()
         test_collect(tmp)

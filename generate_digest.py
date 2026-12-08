@@ -59,7 +59,13 @@ except ImportError:
 # Constants
 # ═════════════════════════════════════════════════════════════════════════════
 
+from digest_reports import looks_like_meeting_abstract
+
 _SCRIPT_DIR     = Path(__file__).parent
+# Reports are named and titled by the Taipei date, not the UTC one: the job is
+# scheduled for the Taipei morning, and a UTC date would label that morning's
+# report with the day before.
+TAIPEI          = timezone(timedelta(hours=8))
 DEFAULT_CONFIG  = _SCRIPT_DIR / "daily_hema_onc_rss_digest.toml"
 DEFAULT_OUTPUT  = _SCRIPT_DIR / "reports"
 DEFAULT_HOURS   = 28
@@ -938,12 +944,12 @@ a:hover { text-decoration: underline; }
 .comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
 
 /* ── Collapsed non-heme tail ────────────────── */
-.other-block {
+.other-block, .noabs-block {
   margin-top: 2.5rem;
   border-top: 1px dashed var(--border);
   padding-top: 1.25rem;
 }
-.other-block > summary {
+.other-block > summary, .noabs-block > summary {
   cursor: pointer;
   font-size: .84rem;
   color: var(--muted);
@@ -953,9 +959,9 @@ a:hover { text-decoration: underline; }
   border-radius: var(--radius);
   list-style-position: inside;
 }
-.other-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
-.other-block > summary b { color: var(--accent2); }
-.other-block[open] > summary { margin-bottom: 1.25rem; }
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
 
 /* ── Empty state ────────────────────────────── */
 .empty-state {
@@ -997,7 +1003,7 @@ def _e(s: str) -> str:
 
 def render_html(articles: list[dict], summaries: dict[int, dict],
                 run_at: datetime, hours: int,
-                topics: list[dict] | None = None) -> str:
+                topics: list[dict] | None = None, n_meeting: int = 0) -> str:
     topics = topics or []
     topic_label = {t["key"]: t["label"] for t in topics}
 
@@ -1021,8 +1027,20 @@ def render_html(articles: list[dict], summaries: dict[int, dict],
             return v.strip().lower() not in ("false", "no", "0")
         return v is not False
 
-    main_pairs  = [(i, a) for i, a in enumerate(articles) if _is_heme(i)]
-    other_pairs = [(i, a) for i, a in enumerate(articles) if not _is_heme(i)]
+    # Three groups. An article with no abstract was never sent to the model, so
+    # it has neither a verdict nor a summary; it goes to its own collapsed list
+    # of titles instead of filling the main section (Richard, 2026-12-09: on an
+    # ordinary week about a third of the cards were such, and on 2026-12-01 it
+    # was 924 of 955). Only when the AI ran: with no summaries at all, every
+    # article would qualify and the page would be one collapsed block.
+    _noabs = ({i for i, a in enumerate(articles)
+               if not a.get("abstract") and not summaries.get(i, {}).get("summary")}
+              if summaries else set())
+    noabs_pairs = [(i, a) for i, a in enumerate(articles) if i in _noabs]
+    main_pairs  = [(i, a) for i, a in enumerate(articles)
+                   if _is_heme(i) and i not in _noabs]
+    other_pairs = [(i, a) for i, a in enumerate(articles)
+                   if not _is_heme(i) and i not in _noabs]
 
     has_ai = bool(summaries)
     run_str = run_at.strftime("%Y-%m-%d %H:%M UTC")
@@ -1104,6 +1122,7 @@ def render_html(articles: list[dict], summaries: dict[int, dict],
 
     main_html, main_journals = _group(main_pairs, "j")
     other_html, other_journals = _group(other_pairs, "o")
+    noabs_html, _noabs_journals = _group(noabs_pairs, "n")
     n_journals = len(main_journals)
 
     # TOC covers the main section only.
@@ -1149,9 +1168,18 @@ def render_html(articles: list[dict], summaries: dict[int, dict],
   {body}
 </section>"""
 
+    # Class "noabs-block", not "other-block": digest_reports reads "other-block"
+    # as "judged not hematology", and these were never judged.
+    noabs_block = f"""
+<details class="noabs-block">
+  <summary><b>{len(noabs_pairs)}</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  {noabs_html}
+</details>""" if noabs_pairs else ""
+
     content = (
-        radar_html + toc_html + main_html + other_block
-        if (main_html or other_block)
+        radar_html + toc_html + main_html + other_block + noabs_block
+        if (main_html or other_block or noabs_block)
         else '<div class="empty-state">🔍 No new articles found in the past '
              + str(hours) + ' hours.</div>'
     )
@@ -1164,7 +1192,7 @@ def render_html(articles: list[dict], summaries: dict[int, dict],
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Heme/Onc Digest · {run_at.strftime('%Y-%m-%d')}</title>
+  <title>Heme/Onc Digest · {run_at.astimezone(TAIPEI).strftime('%Y-%m-%d')}</title>
   <style>{_CSS}</style>
 </head>
 <body>
@@ -1178,6 +1206,8 @@ def render_html(articles: list[dict], summaries: dict[int, dict],
   <span>📚 <b>{n_journals}</b> journals</span>
   <span>⏱ Past <b>{hours}h</b></span>
   {f"<span>📉 <b>{len(other_pairs)}</b> set aside</span>" if other_pairs else ""}
+  {f"<span>📄 <b>{len(noabs_pairs)}</b> no abstract</span>" if noabs_pairs else ""}
+  {f"<span>🎪 <b>{n_meeting}</b> meeting abstracts not shown</span>" if n_meeting else ""}
   {"<span>🤖 AI-summarized</span>" if has_ai else ""}
 </div>
 
@@ -1380,6 +1410,13 @@ def main() -> None:
             print(f"  Already reported in a previous run: "
                   f"{before - len(all_articles)} dropped")
 
+    # ── Meeting abstracts: counted, remembered, not shown ────────────────────
+    meeting = [a for a in all_articles if looks_like_meeting_abstract(a["title"])]
+    if meeting:
+        all_articles = [a for a in all_articles
+                        if not looks_like_meeting_abstract(a["title"])]
+        print(f"  Meeting abstracts set aside, not shown: {len(meeting)}")
+
     print(f"\n  Total articles collected: {len(all_articles)}")
 
     # ── Abstract backfill: PubMed first (all publishers), Elsevier fallback ──
@@ -1416,16 +1453,26 @@ def main() -> None:
             print(f"  Summarised {len(summaries)}/{with_abstract} articles")
 
     # ── Render & save ─────────────────────────────────────────────────────────
-    page = render_html(all_articles, summaries, run_at, hours, radar_topics)
+    page = render_html(all_articles, summaries, run_at, hours, radar_topics,
+                       n_meeting=len(meeting))
 
     out_dir = Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
-    fname    = f"hema_onc_digest_{run_at.strftime('%Y-%m-%d')}.html"
-    out_path = out_dir / fname
+    day      = run_at.astimezone(TAIPEI).strftime('%Y-%m-%d')
+    out_path = out_dir / f"hema_onc_digest_{day}.html"
+    if out_path.exists() and not args.no_ledger:
+        # Two runs landed on one date (GitHub started one of them many hours
+        # late). Overwriting would lose the earlier run's articles for good,
+        # because the ledger already holds them and they are never collected
+        # again. Keep both.
+        n = 2
+        while (out_dir / f"hema_onc_digest_{day}_{n}.html").exists():
+            n += 1
+        out_path = out_dir / f"hema_onc_digest_{day}_{n}.html"
     out_path.write_text(page, encoding="utf-8")
 
     if not args.no_ledger:
-        save_seen_dois(seen_ledger, all_articles, run_at)
+        save_seen_dois(seen_ledger, all_articles + meeting, run_at)
 
     print(f"\n✓ Report saved → {out_path}")
     print(f"  Articles: {len(all_articles)}  |  Journals: {len(set(a['journal'] for a in all_articles))}")
