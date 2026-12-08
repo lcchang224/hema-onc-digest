@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-12-08</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b { color: var(--accent2); }
+.other-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-12-08 08:50 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>36</b> articles</span>
+  <span>📚 <b>10</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>9</b> set aside</span>
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 AML genomics</span> <a href="#a-44">Quantitative comparison of FLT3-ITD allele burden between PCR and NGS</a> <span class="radar-journal">· International Journal of Hematology</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-annals-of-hematology">Annals of Hematology <span style="opacity:.6">(6)</span></a><a href="#j-blood">Blood <span style="opacity:.6">(5)</span></a><a href="#j-british-journal-of-haematology">British Journal of Haematology <span style="opacity:.6">(4)</span></a><a href="#j-european-journal-of-haematology">European Journal of Haematology <span style="opacity:.6">(2)</span></a><a href="#j-hemasphere">HemaSphere <span style="opacity:.6">(2)</span></a><a href="#j-international-journal-of-hematology">International Journal of Hematology <span style="opacity:.6">(2)</span></a><a href="#j-journal-of-clinical-oncology">Journal of Clinical Oncology <span style="opacity:.6">(11)</span></a><a href="#j-journal-of-thrombosis-and-haemostasis">Journal of Thrombosis and Haemostasis <span style="opacity:.6">(2)</span></a><a href="#j-thrombosis-and-haemostasis">Thrombosis and Haemostasis <span style="opacity:.6">(1)</span></a><a href="#j-transplantation-and-cellular-therapy">Transplantation and Cellular Therapy <span style="opacity:.6">(1)</span></a></div>
+</div>
+<div class="journal-section" id="j-annals-of-hematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Hematology</span>
+    <span class="journal-count">6</span>
+  </div>
+  
+<div class="article-card" id="a-37">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-074</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07403-4" target="_blank" rel="noopener">Prognostic value of CD34 expression in pediatric acute lymphoblastic leukemia: a multicenter cohort study</a>
+  </div>
+  <p class="article-authors">Chen J, Jia W, Liu Y, Yu L et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-38">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-073</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07396-0" target="_blank" rel="noopener">Clinical risk factors and outcomes of chronic graft-versus-host disease after allogeneic hematopoietic stem cell transplantation</a>
+  </div>
+  <p class="article-authors">Wang M, Liu Y, Cho S, Hsu J et al.</p>
+  <p class="article-summary">Single-center study identifying risk factors and outcomes of chronic GVHD after allogeneic HSCT.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>整理出 cGVHD 的風險因子，移植後追蹤更有重點啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>單中心觀察性研究，結論大家大概早就猜到了吧。</div></div>
+</div>
+<div class="article-card" id="a-39">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-073</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07339-9" target="_blank" rel="noopener">Efficacy and safety of polatuzumab-containing regimens in elderly untreated DLBCL: a systematic review and meta-analysis</a>
+  </div>
+  <p class="article-authors">Zhao P, Ju Y, Lan Y, Zhang H</p>
+  <p class="article-summary">Systematic review and meta-analysis of polatuzumab-containing regimens in elderly untreated DLBCL, with complete response rate as primary endpoint.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>年長 DLBCL 病人也許有更溫和的選擇了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>納入的研究這麼少，meta-analysis 有點勉強啦。</div></div>
+</div>
+<div class="article-card" id="a-40">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-073</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07393-3" target="_blank" rel="noopener">Comparative effectiveness of voxelotor versus hydroxyurea among individuals with sickle cell disease</a>
+  </div>
+  <p class="article-authors">Yunusa I, Aguilar R, Nechi R, Ehwerhemuepha L</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-41">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-073</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07391-5" target="_blank" rel="noopener">A multicenter, real–world study of patients with relapsed/refractory multiple myeloma in China receiving treatment with daratumumab, carfilzomib, and dexamethasone (D–Kd)</a>
+  </div>
+  <p class="article-authors">Zhou H, You H, Wang P, Zhang L et al.</p>
+  <p class="article-summary">Chinese multicenter retrospective real-world study of daratumumab, carfilzomib and dexamethasone in 49 R/R myeloma patients.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>真實世界資料顯示 D-Kd 在亞洲病人也好用，很有參考價值喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>只有 49 個病人，信賴區間大概寬到可以跑馬拉松啦。</div></div>
+</div>
+<div class="article-card" id="a-42">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s00277-026-074</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07404-3" target="_blank" rel="noopener">Retraction Note: CD45 inhibition in myeloid leukaemia cells sensitizes cellular responsiveness to chemotherapy</a>
+  </div>
+  <p class="article-authors">Al Barashdi M, Ali A, McMullin M, Mills K</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="j-blood">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood</span>
+    <span class="journal-count">5</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2026-12-04</span><span class="badge">DOI: 10.1182/blood.20260347</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026034722" target="_blank" rel="noopener">Factors predicting response to CAR T cells in relapsed or refractory large B cell lymphoma</a>
+  </div>
+  <p class="article-authors">Russler-Germain D, Green M, Hamilton M</p>
+  <p class="article-summary">Review of the patient-, disease- and product-related factors that predict response and durability after anti-CD19 CAR T-cell therapy in rrLBCL, since outcomes remain heterogeneous.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把 CAR T 的預測因子整理得這麼清楚，選病人時終於有個方向了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>預測因子列了一大堆，結果還是要等輸注後才知道會不會緩解，嘻嘻。</div></div>
+</div>
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2026-12-04</span><span class="badge">DOI: 10.1182/blood.20260361</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026036114" target="_blank" rel="noopener">Response- and risk-adapted acalabrutinib plus rituximab in older patients with untreated mantle cell lymphoma (ALTAMIRA)</a>
+  </div>
+  <p class="article-authors">Jerkeman M, Wader K, Glimelius I, Pasanen A et al.</p>
+  <p class="article-summary">The phase 2 ALTAMIRA trial tested acalabrutinib plus rituximab with MRD-guided treatment duration in older patients with untreated MCL, offering a chemo-free option.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>年長 MCL 病人可以不用化療，還能靠 MRD 決定停藥時間，太貼心了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又是單臂 phase 2，等 phase 3 等到天荒地老齁。</div></div>
+</div>
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2026-12-04</span><span class="badge">DOI: 10.1182/blood.20260355</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026035552" target="_blank" rel="noopener">Plasma Proteomics from the PIONEER Trial Reveals Symptom-Related Inflammatory Programs in Indolent Systemic Mastocytosis</a>
+  </div>
+  <p class="article-authors">Kuo Y, Xiao W, Rebboah E, Nguyen A et al.</p>
+  <p class="article-summary">Plasma proteomics from the PIONEER trial show that coordinated circulating cytokine networks relate to symptom heterogeneity in indolent systemic mastocytosis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有蛋白質體學來解釋肥大細胞增生症的症狀了，好有料喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>細胞激素網絡這麼複雜，臨床上還是只能先開抗組織胺吧。</div></div>
+</div>
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2026-12-04</span><span class="badge">DOI: 10.1182/blood.20260351</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026035177" target="_blank" rel="noopener">Interleukin-1β/interferon-β drives neuraminidase-1 synthesis and impairs GPIbα-mediated megakaryocyte migration in ITP</a>
+  </div>
+  <p class="article-authors">Zhao P, Han J, Huang Q, Fu H et al.</p>
+  <p class="article-summary">IL-1β/IFN-β drives NEU1 synthesis and impairs GPIbα-mediated megakaryocyte migration, contributing to impaired thrombopoiesis in ITP.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>從巨核細胞角度切入 ITP，難治型病人有新希望啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>ITP 的機轉又多一條，我的腦容量快要不夠用了啦。</div></div>
+</div>
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2026-12-04</span><span class="badge">DOI: 10.1182/blood.20260345</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026034560" target="_blank" rel="noopener">How I approach diagnostic uncertainty in suspected TTP</a>
+  </div>
+  <p class="article-authors">Howells L, Scully M</p>
+  <p class="article-summary">A practical 'How I treat' article on handling diagnostic uncertainty in suspected TTP when rapid ADAMTS13 assays are not available.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>半夜遇到疑似 TTP 的時候，這篇超實用，值得收藏喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>ADAMTS13 結果還沒出來，病人都已經換完血漿了啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">4</span>
+  </div>
+  
+<div class="article-card" id="a-25">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1111/bjh.70931</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70931" target="_blank" rel="noopener">MALT1 triggers ubiquitination of SORBS1 to reduce autophagy and promote bortezomib resistance in multiple myeloma</a>
+  </div>
+  <p class="article-authors">Wang S, Yu J, Guo K, Wang X et al.</p>
+  <p class="article-summary">MALT1 promotes ubiquitination of SORBS1, reducing autophagy and driving bortezomib resistance in multiple myeloma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>找到 bortezomib 抗藥的新機轉，MALT1 抑制劑有機會耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>細胞實驗做得漂亮，但離病床還很遠啦。</div></div>
+</div>
+<div class="article-card" id="a-26">
+  <div class="article-meta"><span class="badge">📅 2026-12-06</span><span class="badge">DOI: 10.1111/bjh.70994</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70994" target="_blank" rel="noopener">Atypical BCR::ABL1 transcripts in chronic myeloid leukaemia: Molecular mechanisms, clinical implications and monitoring challenges</a>
+  </div>
+  <p class="article-authors">Singh S, Ritter J, Bailey D, Kumandan S et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-27">
+  <div class="article-meta"><span class="badge">📅 2026-12-06</span><span class="badge">DOI: 10.1111/bjh.70989</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70989" target="_blank" rel="noopener">Clinical outcomes and immune reconstitution with the FABT platform in haplo‐ HSCT for severe aplastic anaemia</a>
+  </div>
+  <p class="article-authors">Tan Z, Zhu N, Dong N, Zhao Y et al.</p>
+  <p class="article-summary">The FABT platform for haplo-HSCT in severe aplastic anaemia shows its clinical outcomes and immune reconstitution.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>沒有同胞捐贈者也有好選擇，SAA 病人有福了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又一個新縮寫平台，我先背起來好了。</div></div>
+</div>
+<div class="article-card" id="a-28">
+  <div class="article-meta"><span class="badge">📅 2026-12-06</span><span class="badge">DOI: 10.1111/bjh.70976</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.70976" target="_blank" rel="noopener">Propensity score matching analysis of belumosudil and historical best available treatment in steroid‐refractory chronic graft‐versus‐host disease</a>
+  </div>
+  <p class="article-authors">Rodríguez‐Rodríguez S, Bailén R, Fante M, Heidenreich S et al.</p>
+  <p class="article-summary">Propensity-matched comparison of belumosudil versus historical best available therapy in steroid-refractory cGVHD, assessing FFS and OS.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>有對照資料證明 belumosudil 的價值，慢性 GVHD 病人好消息！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>拿歷史對照組比，統計老師大概會皺眉齁。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-european-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">European Journal of Haematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-29">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1111/ejh.70382</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/ejh.70382" target="_blank" rel="noopener">Featured Cover</a>
+  </div>
+  <p class="article-authors">Desai M, Solanki B, Hathila M, Asati V et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-30">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1111/ejh.70363</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/ejh.70363" target="_blank" rel="noopener">Issue Information</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="j-hemasphere">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">HemaSphere</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-34">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1002/hem3.70536</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70536" target="_blank" rel="noopener">Efficacy and safety of venetoclax plus dexamethasone in newly diagnosed light‐chain amyloidosis with translocation (11;14): A prospective, multicenter, Phase 2 study</a>
+  </div>
+  <p class="article-authors">Guan A, Wu Y, Sun C, Zhong L et al.</p>
+  <p class="article-summary">A phase 2 trial of frontline venetoclax plus dexamethasone in 39 newly diagnosed t(11;14) AL amyloidosis patients, mostly with cardiac and renal involvement.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>t(11;14) 的 AL 病人有口服標靶可用了，太棒啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>心臟受侵犯的病人這麼多，血液科醫師壓力很大欸。</div></div>
+</div>
+<div class="article-card" id="a-35">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1002/hem3.70537</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/hem3.70537" target="_blank" rel="noopener">Biomarkers correlated with ciltacabtagene autoleucel disease response in multiple myeloma patients with 1–3 prior lines from CARTITUDE‐4</a>
+  </div>
+  <p class="article-authors">Fernández de Larrea C, Li K, Wang F, Dhakal B et al.</p>
+  <p class="article-summary">Biomarker analysis from CARTITUDE-4 identifies factors correlated with cilta-cel response in myeloma patients with 1-3 prior lines.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>越早用 cilta-cel 效果越好，生物標記提供了證據耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>CAR-T 這麼貴，健保什麼時候才會放寬啊。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-international-journal-of-hematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">International Journal of Hematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-43">
+  <div class="article-meta"><span class="badge">📅 2026-12-08</span><span class="badge">DOI: 10.1007/s12185-026-043</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s12185-026-04341-9" target="_blank" rel="noopener">Short-course daratumumab–dexamethasone therapy in patients with AL amyloidosis: a real-world study</a>
+  </div>
+  <p class="article-authors">Hu C, Guo J, Chen W, Wu X et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-44">
+  <div class="article-meta"><span class="badge radar">🎯 AML genomics</span><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1007/s12185-026-043</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s12185-026-04339-3" target="_blank" rel="noopener">Quantitative comparison of FLT3-ITD allele burden between PCR and NGS</a>
+  </div>
+  <p class="article-authors">Mitsuyuki S, Ohno A, Osawa K, Fukushima H et al.</p>
+  <p class="article-summary">Compares FLT3-ITD detection and allele burden between PCR and NGS in AML, noting NGS limitations for structural variants.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PCR 和 NGS 直接比一比，實驗室同仁一定會愛啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>NGS 號稱萬能，結果連 ITD 都抓不準，尷尬齁。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-journal-of-clinical-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Clinical Oncology</span>
+    <span class="journal-count">11</span>
+  </div>
+  
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00381</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00381" target="_blank" rel="noopener">Creatinine Assay Methods and Carboplatin Dosing Transparency in the neoCARHP Trial</a>
+  </div>
+  <p class="article-authors">Ando Y, Shimokata T</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01480</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01480" target="_blank" rel="noopener">Speeding to a Stop: Postapproval Barriers to Accessing New Lung Cancer Therapies</a>
+  </div>
+  <p class="article-authors">Dagogo-Jack I</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00992</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00992" target="_blank" rel="noopener">VERIFY: A Phase III Trial of Rusfertide Versus Placebo in Phlebotomy-Dependent Patients With Polycythemia Vera Receiving Standard-of-Care Therapy</a>
+  </div>
+  <p class="article-authors">Kuykendall A, Bankar A, Pettit K, Shatzel J et al.</p>
+  <p class="article-summary">In the phase III VERIFY trial, the hepcidin mimetic rusfertide reduced phlebotomy need and controlled hematocrit in phlebotomy-dependent polycythemia vera.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PV 病人終於可以少被放血了，rusfertide 太棒了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>以後放血室的護理師會不會失業啊，哈哈。</div></div>
+</div>
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01859</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01859" target="_blank" rel="noopener">When Practice Outpaces Evidence: Comparative Evidence for Stereotactic Ablative Radiotherapy Versus Surgical Resection for Stage I Non‑Small Cell Lung Cancer</a>
+  </div>
+  <p class="article-authors">Stiles B</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01748</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01748" target="_blank" rel="noopener">Reply to: Hepatic Arterial Infusion of Oxaliplatin After Liver Metastases Resection: Interpreting Efficacy and Toxicity</a>
+  </div>
+  <p class="article-authors">Gelli M, Tanguy M, Tselikas L, Malka D et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01873</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01873" target="_blank" rel="noopener">Reply to: Creatinine Assay Methods and Carboplatin Dosing Transparency in the neoCARHP Trial</a>
+  </div>
+  <p class="article-authors">Gao H, Li W, Dong J, Lin Y et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-17">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01999</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01999" target="_blank" rel="noopener">Reply to: Creatinine Assay Methods and Carboplatin Dosing Transparency in the neoCARHP Trial</a>
+  </div>
+  <p class="article-authors">Cucchiari D, Tarantino P</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-18">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00759</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00759" target="_blank" rel="noopener">Still Lost in Transition? A 20-Year Reflection on Cancer Survivorship Care</a>
+  </div>
+  <p class="article-authors">Jefford M, Chan R, Vaz-Luis I, van de Poll-Franse L et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-19">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01994</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01994" target="_blank" rel="noopener">Beyond Phlebotomy: Iron Homeostasis in the Next Phase of Polycythemia Vera Management</a>
+  </div>
+  <p class="article-authors">Torre E, Harrison C</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-21">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-01218</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01218" target="_blank" rel="noopener">Hepatic Arterial Infusion of Oxaliplatin After Liver Metastases Resection: Interpreting Efficacy and Toxicity</a>
+  </div>
+  <p class="article-authors">Peeters S, Uluç E, Rousian M, Groot Koerkamp B et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-24">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1200/jco-26-02340</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-02340" target="_blank" rel="noopener">Navigating the Increasingly Complex World of Anti-Claudin18.2 Therapies</a>
+  </div>
+  <p class="article-authors">Ku G</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="j-journal-of-thrombosis-and-haemostasis">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Thrombosis and Haemostasis</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-31">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtha.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.11.023" target="_blank" rel="noopener">Structure-resolved dynamics of type 2B von Willebrand disease</a>
+  </div>
+  <p class="article-authors">Tischer A, Moon-Tasson L, Auton M</p>
+  <p class="article-summary">Structural dynamics of VWF A1 domain substitutions help explain why type 2B and type 2M VWD have opposite platelet-binding phenotypes.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>結構分析把 2B 和 2M 的差異講清楚了，好漂亮喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>看完分子動力學，我只記得 VWD 又變難了啦。</div></div>
+</div>
+<div class="article-card" id="a-32">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtha.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.11.022" target="_blank" rel="noopener">H2S-releasing Aspirin efficiently prevents hypoxia-induced venous thrombosis through concomitant attenuation of endothelial activation and dysfunction</a>
+  </div>
+  <p class="article-authors">Gupta V, Bhutani A, Prakash B, Jain N et al.</p>
+  <p class="article-summary">H2S-releasing aspirin prevents hypoxia-induced venous thrombosis by reducing endothelial activation and dysfunction in a high-altitude model.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>登玉山前吃一顆就好？這個想法超有趣耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>是在小鼠身上有效，去爬山的人還是先多喝水吧。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-thrombosis-and-haemostasis">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Thrombosis and Haemostasis</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-33">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1055/a-3021-9191</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1055/a-3021-9191" target="_blank" rel="noopener">The PZ/ZPI complex: a target for a safe and universal coagulation rebalancing therapy?</a>
+  </div>
+  <p class="article-authors">Guillet B</p>
+  <p class="article-summary">A commentary on the PZ/ZPI complex as a target for coagulation rebalancing therapy in hemophilia and related disorders.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>凝血再平衡的新標的，血栓與出血都有機會喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>連摘要都沒有，只能看標題猜內容囉。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-36">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.11.056" target="_blank" rel="noopener">Pre-existing Cognitive Impairment is Associated with Reduced Long-term Survival Following Chimeric Antigen Receptor T-cell Therapy for Non-Hodgkin’s Lymphoma</a>
+  </div>
+  <p class="article-authors">Koh M, Kim S, Bromberg M, Shouval R et al.</p>
+  <p class="article-summary">Pre-existing cognitive impairment is associated with reduced long-term survival after CAR T-cell therapy for NHL.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把認知功能納入評估，照顧病人更全面了喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>以後 CAR-T 前還要加做認知測驗，門診時間又不夠囉。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>9</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-journal-of-clinical-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Clinical Oncology</span>
+    <span class="journal-count">9</span>
+  </div>
+  
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-02034</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-02034" target="_blank" rel="noopener">Medical Therapy for Hormone Receptor–Positive, Human Epidermal Growth Factor Receptor 2–Negative Stage I to III Breast Cancer: ASCO Living Guideline, Version 2026.1.0</a>
+  </div>
+  <p class="article-authors">Caswell-Jin J, Somerfield M, Khan M, Kimmick G et al.</p>
+  <p class="article-summary">ASCO living guideline update for medical therapy of HR+/HER2- stage I-III breast cancer.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>指引持續更新，乳癌同事們有福啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>每八週更新一次，看完還沒記熟就又改版了欸。</div></div>
+</div>
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00280</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00280" target="_blank" rel="noopener">Circulating Tumor DNA Profiling Across Phase II/III Ewing Sarcoma Trials Identifies High-Risk Patients With TP53 , STAG2 , and CDKN2A Alterations</a>
+  </div>
+  <p class="article-authors">Mous L, Ballet S, Dureau S, Benoist C et al.</p>
+  <p class="article-summary">ctDNA profiling across Ewing sarcoma trials identifies TP53, STAG2 and CDKN2A alterations as markers of high-risk patients.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用抽血就能抓出高風險 Ewing 肉瘤，好酷喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這是骨肉瘤科的事，血液科看看就好啦。</div></div>
+</div>
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-25-02659</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-25-02659" target="_blank" rel="noopener">Perioperative Durvalumab for Resectable Non–Small Cell Lung Cancer: Updated Outcomes From the Phase III AEGEAN Trial</a>
+  </div>
+  <p class="article-authors">Heymach J, He J, Harpole D, Mitsudomi T et al.</p>
+  <p class="article-summary">Updated AEGEAN results show perioperative durvalumab plus neoadjuvant chemotherapy continues to improve EFS in resectable NSCLC.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>長期追蹤結果還是穩穩的，肺癌團隊開心啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>肺癌的免疫治療又贏了，我們血液科只能羨慕囉。</div></div>
+</div>
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00285</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00285" target="_blank" rel="noopener">Circulating Tumor DNA Profiling Defines Risk Classification in Patients With Ewing Sarcoma: A Report From the Children's Oncology Group and the LEOPARD Study</a>
+  </div>
+  <p class="article-authors">Shulman D, Klega K, Chen N, Buxton A et al.</p>
+  <p class="article-summary">A COG prospective study validates ctDNA as a prognostic factor and builds clinical-molecular risk groups in localized Ewing sarcoma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>前瞻性驗證 ctDNA，風險分層更精準了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又是 Ewing 肉瘤，我們的淋巴瘤病人在旁邊默默看著。</div></div>
+</div>
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-25-02516</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-25-02516" target="_blank" rel="noopener">Long-Term Analysis of Patients With Ewing Sarcoma Included in the Euro-EWING99 Study</a>
+  </div>
+  <p class="article-authors">Valentin T, Winter S, Dirksen U, Hawkins D et al.</p>
+  <p class="article-summary">Long-term outcomes of all patients in the Euro-EWING99 study, covering three randomized questions in Ewing sarcoma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>十幾年的資料整理出來，這份長期追蹤真的很有份量喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>追蹤了十幾年，我的 fellow 訓練都快結束了啦。</div></div>
+</div>
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-25-02995</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-25-02995" target="_blank" rel="noopener">Phase I/II Study of Bavdegalutamide, a Proteolysis-Targeting Chimera Androgen Receptor Degrader, in Metastatic Castration-Resistant Prostate Cancer</a>
+  </div>
+  <p class="article-authors">Gao X, Garmezy B, Vuky J, Shen J et al.</p>
+  <p class="article-summary">First-in-human phase I/II study of the PROTAC AR degrader bavdegalutamide in mCRPC evaluating safety and efficacy.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PROTAC 進到人體試驗了，降解劑時代來啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>攝護腺癌的藥又多一個，健保能不能給付才是重點吧。</div></div>
+</div>
+<div class="article-card" id="a-20">
+  <div class="article-meta"><span class="badge">📅 2026-12-10</span><span class="badge">DOI: 10.1200/jco-26-00399</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00399" target="_blank" rel="noopener">Stereotactic Ablative Radiotherapy Versus Surgical Resection for Early-Stage Non–Small Cell Lung Cancer: An Emulated Target Trial</a>
+  </div>
+  <p class="article-authors">Kagenaar E, Lugo-Palacios D, Aggarwal A, Hutchings A et al.</p>
+  <p class="article-summary">An emulated target trial compares SABR with surgical resection for early-stage NSCLC.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>隨機試驗收不到案，用模擬試驗來補，很聰明耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>外科和放腫又要吵架了齁。</div></div>
+</div>
+<div class="article-card" id="a-22">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1200/jco-26-02559</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-02559" target="_blank" rel="noopener">LC-SHIELD: A Prospective Study on Artificial-Intelligence-Guided Lung Cancer Screening for Asian High-Risk Never-Smokers</a>
+  </div>
+  <p class="article-authors">Li M, Chang A, Chan J, Lau R et al.</p>
+  <p class="article-summary">Prospective study of AI-guided LDCT lung cancer screening in Asian high-risk never-smokers.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>AI 當第一讀片者，放射科醫師壓力減輕啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>AI 都開始看片了，我們什麼時候才有 AI 幫忙看骨髓玻片啊。</div></div>
+</div>
+<div class="article-card" id="a-23">
+  <div class="article-meta"><span class="badge">📅 2026-12-07</span><span class="badge">DOI: 10.1200/jco-26-00680</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-00680" target="_blank" rel="noopener">NeoRisk : Neoadjuvant Immunotherapy Recurrence Risk Assessment Tool</a>
+  </div>
+  <p class="article-authors">Pires da Silva I, Adegoke N, Rawson R, Grover P et al.</p>
+  <p class="article-summary">NeoRisk is a model predicting recurrence-free survival after neoadjuvant immunotherapy in stage III melanoma.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有工具能抓出高復發風險的黑色素瘤病人了，太實用囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>台灣黑色素瘤病人不多，這個模型我大概用不到啦。</div></div>
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-12-08 08:50 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
