@@ -493,9 +493,13 @@ _NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
 
 
 def _numbers(text: str) -> set[str]:
-    """Number tokens, thousands separators removed: '1,234' and '1234' agree."""
+    """Number tokens, thousands separators removed: '1,234' and '1234' agree.
+
+    The Lancet journals print the decimal point as a middle dot ('15·7'), so
+    that is read as a point; otherwise every Lancet figure would be flagged.
+    """
     out = set()
-    for m in _NUM_RE.finditer(text):
+    for m in _NUM_RE.finditer(text.replace("·", ".")):
         tok = m.group(0)
         if re.fullmatch(r"\d{1,3}(?:,\d{3})+", tok):
             tok = tok.replace(",", "")

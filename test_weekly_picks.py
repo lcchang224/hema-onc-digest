@@ -112,6 +112,8 @@ def test_numbers() -> None:
           wp.unverified_numbers("1234 位病人，5 年 OS 61.2%，HR 0.66", src) == [])
     check("numbers: an invented figure is flagged",
           wp.unverified_numbers("HR 0.56，ORR 72%", src) == ["0.56", "72"])
+    check("numbers: a Lancet middle-dot decimal matches a point",
+          wp.unverified_numbers("中位追蹤 15.7 個月，41%", "median follow-up 15·7 months; 41% (85 of 207)") == [])
     check("numbers: single digits are let through",
           wp.unverified_numbers("第 3 期試驗", src) == [])
 

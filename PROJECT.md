@@ -83,7 +83,48 @@ a 🎯 badge on their card. An empty topic list turns it off.
   reply, so a tag can never land on the wrong paper (see the 2026-11-18 note in
   `_title_matches`).
 
+## Weekly must-read (branch `weekly-picks`, not merged as of 2026-12-08)
+Built because the daily page had stopped being readable article by article.
+`weekly_picks.py` reads the daily reports already committed to `reports/` (it
+does not touch the daily pipeline), and makes two Claude calls: `rank`
+shortlists 12 of the week's summarised hematology articles, `write` gets the
+PubMed abstract of each and returns 5 picks with three lines each (發現、
+臨床意義、注意) plus up to 5 "also worth knowing". Output is
+`reports/weekly/hema_onc_weekly_<last-Saturday>.html` and a `.json` beside it;
+`manifests/weekly.json` lists the latest five; `build_index.py` links them at
+the top of the index.
+
+- **Window:** the daily reports dated Sunday to Saturday, fixed by the calendar
+  (`last_saturday`), not by when the job starts. Scheduled Sunday 01:23 UTC.
+- **Model:** `WEEKLY_MODEL` in `weekly_picks.py` (Claude Opus 5.5, effort
+  `high`, streamed, server-side refusal fallback on). Token counts are printed
+  in the run log; re-read them there rather than trusting a figure copied here.
+- **Reader profile:** `[weekly] focus` in the TOML. Public, so field level only.
+- **It fails loudly, unlike the daily page:** fewer than 5 daily reports in the
+  window, a report whose cards do not all parse, or an unusable model reply
+  exits non-zero and publishes nothing.
+- **Guards:** every reply echoes its article's `title_start` (as in the daily
+  script); a number in the model's text that is not in the abstract it was
+  given is listed on the page under the pick.
+- **Tests:** `python test_weekly_picks.py`, no network. The first test renders
+  a report with `generate_digest.render_html` and parses it back, so a change
+  to the daily markup fails there. The workflow runs it before every build.
+- **Test run:** a push to branch `weekly-picks` runs the workflow as a test
+  (artifact `weekly-test-output`, nothing committed). Remove that `push`
+  trigger when the branch is merged; after that use
+  `gh workflow run weekly.yml -f test_only=true [-f end=YYYY-MM-DD]`.
+- **Known limit, measured 2026-12-08 on the week ending 2026-12-05:** most of
+  what the daily digest collects has no abstract and so is never summarised or
+  considered (see the run log line "candidates ... left out"). Meeting
+  abstracts deposited in bulk are most of it and are skipped by title pattern.
+  For the rest, a second PubMed look a week later recovered almost nothing:
+  PubMed had the records but not yet the abstracts, and many are letters and
+  errata. OpenAlex had abstracts for 12 of 70 such hematology-journal articles.
+  A third abstract source is the lever if this matters.
+
 ## Key files
+- `weekly_picks.py`, `test_weekly_picks.py`, `.github/workflows/weekly.yml` —
+  the weekly must-read page (section above)
 - `generate_digest.py` — main script (fetch → dedup → AI summarize → render HTML)
 - `daily_hema_onc_rss_digest.toml` — journal config (which feeds, which CrossRef endpoints)
 - `build_index.py` — builds `reports/index.html` and `manifests/latest.json`
@@ -125,6 +166,15 @@ depend on which day you run them. To re-measure coverage, run
 per-journal counts against the report `reports/` holds for the same date.
 
 ## Open questions / next steps
+- **The daily job does not run at 8 AM.** The eight scheduled runs from
+  2026-12-01 to 2026-12-08 started 4.5 to 22.5 hours after the `0 0 * * *`
+  cron time (`gh run list --workflow digest.yml`). GitHub delays jobs scheduled
+  at the top of the hour. Not changed yet; options are an off-peak minute in
+  the cron line, or a Cloudflare Worker cron trigger that starts the workflow.
+- **PubMed batch lookup fixed on branch `weekly-picks` (commit `08581f5`), not
+  yet on `main`:** a DOI containing parentheses emptied its whole batch of 50.
+  Expect more articles with summaries, and so more AI tokens per day, once it
+  is merged.
 - **Project radar deployed 2026-11-23**, with the nine field-level topics in the
   TOML. Richard chose to keep the labels public (2026-11-23) over the two
   alternatives: making the repo private (breaks the hub's client-side manifest
