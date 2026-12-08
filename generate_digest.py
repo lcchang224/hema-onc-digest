@@ -343,15 +343,20 @@ def fetch_crossref(journal: dict, cutoff: datetime,
 # Abstract backfill (PubMed primary, Elsevier fallback)
 # ═════════════════════════════════════════════════════════════════════════════
 
-def fetch_pubmed_abstracts(dois: list[str]) -> dict[str, str]:
+def fetch_pubmed_abstracts(dois: list[str], max_chars: int = 600) -> dict[str, str]:
     """Map DOI (lowercased) -> abstract via PubMed E-utilities.
-    Covers all publishers; no API key required (3 req/sec polite limit)."""
+    Covers all publishers; no API key required (3 req/sec polite limit).
+
+    Each DOI is quoted in the query. Unquoted, a DOI that contains parentheses
+    (most Lancet and many Elsevier DOIs) breaks PubMed's query parser and the
+    whole batch of 50 comes back empty; measured 2026-12-08 on one week of
+    no-abstract articles, quoting took the PMIDs found from 22 to 104 of 113."""
     if not dois:
         return {}
     results: dict[str, str] = {}
     for i in range(0, len(dois), PUBMED_BATCH):
         chunk = dois[i:i + PUBMED_BATCH]
-        term = " OR ".join(f"{d}[AID]" for d in chunk)
+        term = " OR ".join(f'"{d}"[AID]' for d in chunk)
         try:
             with httpx.Client(timeout=PUBMED_TIMEOUT) as client:
                 resp = client.get(PUBMED_ESEARCH, params={
@@ -397,7 +402,7 @@ def fetch_pubmed_abstracts(dois: list[str]) -> dict[str, str]:
                     continue
                 parts.append(f"{label}: {text}" if label else text)
             if parts:
-                results[doi] = _clean_html(" ".join(parts))[:600]
+                results[doi] = _clean_html(" ".join(parts))[:max_chars]
         time.sleep(0.4)   # NCBI fair-use: 3 req/sec without API key
     return results
 
