@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-12-19</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block, .noabs-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary, .noabs-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-12-19 02:09 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>10</b> articles</span>
+  <span>📚 <b>5</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>3</b> set aside</span>
+  <span>📄 <b>4</b> no abstract</span>
+  <span>🎪 <b>2</b> meeting abstracts not shown</span>
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 Myeloma MRD</span> <a href="#a-3">Expanding the Context of Use for Early Endpoints in Oncology: Minimal Residual Disease in Multiple Myeloma as a Case Study</a> <span class="radar-journal">· Blood Cancer Discovery</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-annals-of-hematology">Annals of Hematology <span style="opacity:.6">(2)</span></a><a href="#j-blood">Blood <span style="opacity:.6">(2)</span></a><a href="#j-blood-cancer-discovery">Blood Cancer Discovery <span style="opacity:.6">(1)</span></a><a href="#j-british-journal-of-haematology">British Journal of Haematology <span style="opacity:.6">(1)</span></a><a href="#j-transplantation-and-cellular-therapy">Transplantation and Cellular Therapy <span style="opacity:.6">(4)</span></a></div>
+</div>
+<div class="journal-section" id="j-annals-of-hematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Hematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2026-12-19</span><span class="badge">DOI: 10.1007/s00277-026-074</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07408-z" target="_blank" rel="noopener">Global burden of acute myeloid leukemia in adults aged 65 years and older, 1990–2021: a systematic analysis for the Global Burden of Disease study 2021</a>
+  </div>
+  <p class="article-authors">Zhou X, Huang K, Nie D, Li Z et al.</p>
+  <p class="article-summary">Using GBD 2021 data, the study characterizes the global incidence, mortality and burden of AML in adults aged 65 and older from 1990 to 2021.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>高齡 AML 的全球負擔分析得很完整，對資源規劃很有參考價值喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>高齡化社會下 AML 負擔上升，一點都不意外齁。</div></div>
+</div>
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1007/s00277-026-074</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07420-3" target="_blank" rel="noopener">Total metabolic tumour volume in lymphoma measured on FDG PET/CT using Siemens VB80 software - an external validation study</a>
+  </div>
+  <p class="article-authors">Sadik M, Urdaneta J, Larsson M, Edenbrandt L et al.</p>
+  <p class="article-summary">An external validation of Siemens VB80 AI software for automated total metabolic tumour volume segmentation on baseline FDG PET/CT in lymphoma before clinical implementation.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>自動化 tMTV 如果準確，臨床上就能省下一大堆勾圖時間，太棒了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>AI 幫忙勾腫瘤很好，但最後還是要醫師檢查一遍，工作量沒少多少啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-blood">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1182/blood.20260357</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026035700" target="_blank" rel="noopener">A distinct Ms4a3⁺ hematopoietic stem cell subset orchestrates myeloid skewing under stress</a>
+  </div>
+  <p class="article-authors">Hu M, Zeng H, Chen J, Zhong X et al.</p>
+  <p class="article-summary">Using scRNA-seq and chromatin accessibility profiling, the study identifies an Ms4a3⁺ HSC subset that drives myeloid-biased differentiation under stress, explaining lineage skewing.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於找到壓力下造血幹細胞偏骨髓系的幕後推手了，超精彩的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>連幹細胞在壓力下都往骨髓系跑，跟我們半夜加班一樣身不由己齁。</div></div>
+</div>
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1182/blood.20250326</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2025032653" target="_blank" rel="noopener">Epigenetic-Targeted Therapies in Germinal Center B-cell Lymphomas: Opportunities and Hurdles</a>
+  </div>
+  <p class="article-authors">Lakra P, Yang H, Green M</p>
+  <p class="article-summary">This review covers how mutations in chromatin modifiers drive germinal center B-cell lymphomas and discusses the opportunities and obstacles of epigenetic therapies such as EZH2 inhibitors.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>想了解 GC 淋巴瘤的表觀遺傳治療，這篇整理得超完整，值得收藏喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>機會與障礙並列，意思就是藥很多，但臨床上還是常常卡關啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-blood-cancer-discovery">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Cancer Discovery</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge radar">🎯 Myeloma MRD</span><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1158/2643-3230.bcd-</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1158/2643-3230.bcd-26-0332" target="_blank" rel="noopener">Expanding the Context of Use for Early Endpoints in Oncology: Minimal Residual Disease in Multiple Myeloma as a Case Study</a>
+  </div>
+  <p class="article-authors">Levi-D’Ancona E, Andrews H, Collins G, Navarro-Serer B et al.</p>
+  <p class="article-summary">The paper uses MRD in multiple myeloma as a case study to discuss the evidence needed to extend an early endpoint to new clinical settings beyond its validated context of use.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>MRD 當作替代指標越來越有份量，新藥可以更快上市，病人有福了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>法規上的「使用情境」講到最後，大家還是在問：到底要多少證據才夠啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1111/bjh.71005</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.71005" target="_blank" rel="noopener">Granulocyte colony‐stimulating factor ‐primed peripheral blood stem cells alone without bone marrow supplementation could achieve satisfactory outcomes in patients aged 40–60 years with severe aplastic anaemia undergoing haploidentical haematopoietic stem cell transplantation: A retrospective registry‐based study</a>
+  </div>
+  <p class="article-authors">Zhao X, Zhou M, Ye B, Han T et al.</p>
+  <p class="article-summary">In 220 SAA patients aged 40–60 undergoing haploidentical HSCT, G-CSF-primed peripheral blood stem cells alone without bone marrow supplementation gave satisfactory outcomes.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>不用再加骨髓也能有不錯的結果，中年 SAA 病人移植的選擇更彈性了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>回溯性登錄研究再次告訴我們：想要確定答案，還是得靠前瞻性試驗啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">4</span>
+  </div>
+  
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.027" target="_blank" rel="noopener">Factors Associated with Clinical Outcomes Following CD19 CAR T-Cell Therapy for Large B-Cell Lymphoma: A CIBMTR Analysis</a>
+  </div>
+  <p class="article-authors">Wudhikarn K, Geethakumari P, Vallurupalli A, Kim S et al.</p>
+  <p class="article-summary">A CIBMTR real-world analysis examines clinical characteristics associated with survival after CD19 CAR T-cell therapy in relapsed or refractory LBCL.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>CIBMTR 的大型真實世界資料，幫我們把預後因子看得更清楚，太實用了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>大家都知道約四成長期存活，剩下六成還是要想辦法啦。</div></div>
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.022" target="_blank" rel="noopener">Pneumocystis jirovecii Pneumonia in Patients with HIV Infection and Allogeneic Hematopoietic Stem Cell Transplant Recipients: A Comparative Cohort Study</a>
+  </div>
+  <p class="article-authors">Bilbao I, Niaz M, Moya T, Banares K et al.</p>
+  <p class="article-summary">A comparative cohort study contrasting presentation, microbiology, management and outcomes of PJP in people with HIV versus allo-HSCT recipients.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把 HIV 跟移植病人的 PJP 並排比較，對臨床判斷很有幫助喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PJP 這麼經典的老對手，預防沒做好還是照樣來報到啦。</div></div>
+</div>
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.023" target="_blank" rel="noopener">The Review of Impact of Race and Ethnicity in Hematopoietic Cell Transplantation and Chimeric Antigen Receptor T-Cell Therapy in the United States</a>
+  </div>
+  <p class="article-authors">Hong S, Battiwalla M, Rangarajan H, Stefanski H et al.</p>
+  <p class="article-summary">This review of post-2015 evidence identifies persistent racial and ethnic inequities in access to and outcomes of HCT and CAR-T in the United States.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把細胞治療的公平性問題攤開來談，這是很重要的第一步耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>證據都十年了，不平等還在，這就有點尷尬啦。</div></div>
+</div>
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.028" target="_blank" rel="noopener">Chemosensitization with the G-CSF Analog tbo-Filgrastim during Melphalan-Based Autologous Stem Cell Transplant for Newly Diagnosed Multiple Myeloma: A Randomized, Open-Label, Phase II Trial</a>
+  </div>
+  <p class="article-authors">Slade M, Fiala M, Fortier J, Kesaraju A et al.</p>
+  <p class="article-summary">A randomized phase II trial tested tbo-filgrastim as a chemosensitizer during melphalan-based autologous transplant for newly diagnosed myeloma, based on the protective effect of the marrow microenvironment.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用 G-CSF 類似物來增加 melphalan 敏感度，創意十足，值得期待欸！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>G-CSF 一直都是動員的好朋友，現在還要兼職化療增敏，真是斜槓啦。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>3</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-annals-of-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.annonc.2026.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.annonc.2026.12.005" target="_blank" rel="noopener">Patritumab deruxtecan (HER3-DXd) versus platinum-based chemotherapy in EGFR-mutated non-small cell lung cancer previously treated with EGFR tyrosine kinase inhibitor therapy: a randomized phase 3 trial (HERTHENA-Lung02)</a>
+  </div>
+  <p class="article-authors">Passaro A, Yu H, Lim S, Tanaka K et al.</p>
+  <p class="article-summary">The phase 3 HERTHENA-Lung02 trial compared HER3-DXd with platinum chemotherapy in EGFR-mutated NSCLC after EGFR TKI failure.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>ADC 在肺癌的大型第三期試驗，這個領域進展真的很快欸！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又是一個 ADC，我們血液科的人只能默默羨慕肺癌藥物這麼多啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="o-nejm-evidence">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">NEJM Evidence</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1056/evidpha2600336</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidpha2600336" target="_blank" rel="noopener">Rabies in a Domestic Rabbit in Vermont, August 2024</a>
+  </div>
+  <p class="article-authors">Berkley L, Pareles E, Strelau K, Tullar S et al.</p>
+  <p class="article-summary">Case report of rabies in a pet rabbit in Vermont, confirmed 23 days after a skunk attack, which triggered a public health response.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>這個公衛調查處理得很確實，對動物咬傷的警覺性真的很重要耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>兔子被臭鼬攻擊還得狂犬病，這劇情比我們的值班還離奇啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="o-npj-precision-oncology-nature">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">npj Precision Oncology (Nature)</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">RSS</span></div>
+  <div class="article-title">
+    <a href="https://www.nature.com/articles/s41698-026-01884-2" target="_blank" rel="noopener">Tumor-selective spliceosome inhibition via aptamer-mediated SNRPE silencing enhances anti-PD1 therapy</a>
+  </div>
+  <p class="article-authors">Boutheina Marnissi, Daria Ivanova, Mattia Forcato, Victoria Kuznetsova, et al.</p>
+  <p class="article-summary">Aptamer-mediated silencing of SNRPE selectively inhibits the spliceosome in tumor cells and enhances the efficacy of anti-PD1 therapy in preclinical models.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用適體精準打擊腫瘤的剪接體，還能幫 PD-1 加成，這個設計真的很聰明耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>剪接體、適體、PD-1 全部湊在一起，根本是生物技術名詞賓果大賽啦。</div></div>
+</div>
+</div>
+</details>
+<details class="noabs-block">
+  <summary><b>4</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  
+<div class="journal-section" id="n-annals-of-hematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Hematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1007/s00277-026-074</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07416-z" target="_blank" rel="noopener">Post-transplant cyclophosphamide-based haploidentical haematopoietic cell transplantation for severe aplastic anaemia in children, adolescents and young adults</a>
+  </div>
+  <p class="article-authors">Yang E, Kim I, Park Y, Park S et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2026-12-18</span><span class="badge">DOI: 10.1007/s00277-026-073</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1007/s00277-026-07376-4" target="_blank" rel="noopener">Congenital thrombotic thrombocytopenic purpura presenting during pregnancy: lessons from diagnosis, genetic characterization, and long-term management</a>
+  </div>
+  <p class="article-authors">Schieppati F, Russo L, Marchetti M, Savignano C et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-annals-of-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.annonc.2026.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.annonc.2026.12.009" target="_blank" rel="noopener">Securing the future of oncology innovation in Europe: accelerating clinical research and patient access to innovative medicines in a competitive global landscape</a>
+  </div>
+  <p class="article-authors">Soriot P, Peters S, Blay J</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2026-12-17</span><span class="badge">DOI: 10.1111/bjh.71003</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.71003" target="_blank" rel="noopener">Chikungunya‐associated immune thrombocytopenia</a>
+  </div>
+  <p class="article-authors">Marie J, Ryadh P, Loïc R, Benoit T et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-12-19 02:09 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
