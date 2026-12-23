@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-12-23</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block, .noabs-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary, .noabs-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-12-23 03:19 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>9</b> articles</span>
+  <span>📚 <b>4</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>6</b> set aside</span>
+  <span>📄 <b>12</b> no abstract</span>
+  
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 T-cell lymphoma</span> <a href="#a-24">SOHO State of the Art Updates and Next Questions | Can Immunotherapy Become a Reality for T-Cell Lymphoma?</a> <span class="radar-journal">· Clinical Lymphoma Myeloma &amp; Leukemia</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-blood">Blood <span style="opacity:.6">(1)</span></a><a href="#j-blood-advances">Blood Advances <span style="opacity:.6">(5)</span></a><a href="#j-clinical-lymphoma-myeloma-leukemia">Clinical Lymphoma Myeloma &amp; Leukemia <span style="opacity:.6">(1)</span></a><a href="#j-transplantation-and-cellular-therapy">Transplantation and Cellular Therapy <span style="opacity:.6">(2)</span></a></div>
+</div>
+<div class="journal-section" id="j-blood">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2026-12-21</span><span class="badge">DOI: 10.1182/blood.20260359</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/blood.2026035903" target="_blank" rel="noopener">Inherited human TFIIIA deficiency disrupts T-cell development</a>
+  </div>
+  <p class="article-authors">Duthoo E, Park S, Jarayseh T, Bosticardo M et al.</p>
+  <p class="article-summary">Biallelic deleterious GTF3A variants, which impair TFIIIA and 5S rRNA transcription, were found in twelve patients with a T-cell immunodeficiency. The variants disrupt T-cell development, adding a new inborn error of T-cell immunity.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>又發現一個新的先天免疫缺陷基因了，連 5S rRNA 都能扯上 T 細胞發育，太酷啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>十二個病人才抓到一個基因，這種罕病考題，考試出現的話大家一定會哭喔。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">5</span>
+  </div>
+  
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022369" target="_blank" rel="noopener">PET dynamic evaluation defines early relapse in diffuse large B cell lymphoma</a>
+  </div>
+  <p class="article-authors">Hong Y, Wang Y, Lu M, Zhang Z et al.</p>
+  <p class="article-summary">In 975 DLBCL patients, a rebound of FDG-avid lesions on end-of-treatment PET after a complete metabolic response on interim PET was defined as PET-defined early relapse. The study characterizes its clinical and biological signatures.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>iPET 之後再反彈這件事終於有名字了，臨床上超實用耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>所以 iPET 好看也不能太早開香檳，PET 還是會給你驚喜啦。</div></div>
+</div>
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022333" target="_blank" rel="noopener">Expanding Donor Access Without Compromising Quality of Life: Patient-Reported Outcomes from the ACCESS Trial</a>
+  </div>
+  <p class="article-authors">Kennedy V, Kou J, Bupp C, Mattila D et al.</p>
+  <p class="article-summary">Patient-reported outcomes from the ACCESS trial suggest that mismatched unrelated donor HCT with post-transplant cyclophosphamide can expand donor access while preserving quality of life.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>擴大捐贈者來源，生活品質還沒打折，對少數族群超友善的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>終於不用再為了找不到全合捐贈者而在那邊愁眉苦臉了，PTCy 真的很萬能欸。</div></div>
+</div>
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021498" target="_blank" rel="noopener">Disentangling Intrinsic and Hydroxyurea-Associated HbF Dynamics in Sickle Cell Disease Through Longitudinal Modeling</a>
+  </div>
+  <p class="article-authors">Zheng M, Hankins J, Barton M, Chen P et al.</p>
+  <p class="article-summary">Longitudinal modeling separates intrinsic HbF variation from hydroxyurea-induced HbF changes in sickle cell disease. It aims to make HbF response easier to interpret despite large inter- and intra-individual variability.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用模型把 HbF 的雜訊拆開，看藥效更清楚了，好聰明喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>HbF 忽高忽低就像我的心情，現在連它都要用模型才能懂啊。</div></div>
+</div>
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021036" target="_blank" rel="noopener">Grip strength is associated with overall survival in myelodysplastic syndromes</a>
+  </div>
+  <p class="article-authors">Chornenki N, Mozessohn L, Chodirker L, Chow S et al.</p>
+  <p class="article-summary">Grip strength was associated with overall survival in MDS, independent of patient- and disease-specific factors, supporting frailty measures as prognostic markers.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>握力這麼簡單的測量就能預測存活，門診馬上就能用耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>以後看 MDS 預後，先跟病人握個手就好了齁。</div></div>
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026019785" target="_blank" rel="noopener">Brief cognitive assessment in sickle cell care: psychometric properties of the RUDAS across 2 languages</a>
+  </div>
+  <p class="article-authors">Desforges S, Kuo K, Couette M, Béland S et al.</p>
+  <p class="article-summary">The RUDAS was evaluated as a brief cognitive screening tool in adults with sickle cell disease across two languages, assessing its psychometric properties.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>SCD 的認知問題終於有簡單的篩檢工具了，跨語言還能用，讚啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>門診本來就已經很忙了，現在還要多一個量表，不過這次好像真的有點用啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-clinical-lymphoma-myeloma-leukemia">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Clinical Lymphoma Myeloma &amp; Leukemia</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-24">
+  <div class="article-meta"><span class="badge radar">🎯 T-cell lymphoma</span><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.clml.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.clml.2026.12.009" target="_blank" rel="noopener">SOHO State of the Art Updates and Next Questions | Can Immunotherapy Become a Reality for T-Cell Lymphoma?</a>
+  </div>
+  <p class="article-authors">Franco S, Beaven A</p>
+  <p class="article-summary">This review discusses why CAR-T and bispecific antibody immunotherapies have lagged in T-cell lymphoma, mainly because of antigens shared between malignant and normal T cells, and what could make them viable.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>T 細胞淋巴瘤終於可能有免疫治療的曙光了，期待啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>CAR-T 打 T 細胞，結果自己人打自己人，這個劇本也太刺激了吧。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-25">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.024" target="_blank" rel="noopener">Severe oral mucositis during photobiomodulation-based care after allogeneic HCT: Insights from plasma and salivary Inflammatory biomarkers</a>
+  </div>
+  <p class="article-authors">Costa M, Galves V, Reis T, Pagliarone M et al.</p>
+  <p class="article-summary">In allo-HCT recipients who developed severe oral mucositis despite photobiomodulation, plasma and salivary inflammatory cytokines and lactoferrin were examined as biomarkers.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用唾液就能看口腔黏膜炎的生物標記，病人不用多挨針，貼心喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>光照都做了還是嚴重黏膜炎，這道光是不是有點電力不足啊。</div></div>
+</div>
+<div class="article-card" id="a-26">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.029" target="_blank" rel="noopener">Circulating metabolites are associated with T-cell subset recovery after allogeneic hematopoietic cell transplantation</a>
+  </div>
+  <p class="article-authors">Chakka S, Miltiadous O, Andrlova H, Ramos R et al.</p>
+  <p class="article-summary">Circulating metabolites linked to gut microbial activity were associated with T-cell subset recovery after allogeneic HCT, suggesting a microbiome-metabolite link to immune reconstitution.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>腸道菌代謝物跟 T 細胞重建有關，微生物體學又立大功啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>腸道菌又來搶戲了，移植之後我們是不是還要先幫牠們安排飲食啊。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>6</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-nejm-evidence">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">NEJM Evidence</span>
+    <span class="journal-count">6</span>
+  </div>
+  
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidoa2600258</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidoa2600258" target="_blank" rel="noopener">Single-dose Intravenous Ketamine Following a Medically Serious Suicide Attempt</a>
+  </div>
+  <p class="article-authors">Diaz A, Rengasamy M, Shivanekar S, Pizon A et al.</p>
+  <p class="article-summary">A trial of single-dose intravenous ketamine in patients hospitalized after a medically serious suicide attempt, to reduce suicide risk during the high-risk post-discharge period.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>快速起效的介入對高風險時期很重要，期待結果喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這篇跟血液科的距離，大概跟我的假期一樣遙遠吧。</div></div>
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidoa2600183</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidoa2600183" target="_blank" rel="noopener">Feasibility of a Trial of Tacrolimus in Deceased Kidney Donors</a>
+  </div>
+  <p class="article-authors">D’Aragon F, Selzner M, Lamontagne F, Breau R et al.</p>
+  <p class="article-summary">The CINERGY study assessed the feasibility of a randomized trial giving tacrolimus to deceased kidney donors before retrieval to improve recipient outcomes.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>從捐贈者端下手改善移植結果，這個想法好有創意耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>在捐贈者身上做試驗，光是收案就夠讓人頭痛了吧。</div></div>
+</div>
+<div class="article-card" id="a-18">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidra2600098</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidra2600098" target="_blank" rel="noopener">Early Rhythm Control and the Role of Ablation in Atrial Fibrillation — When, for Whom, and How</a>
+  </div>
+  <p class="article-authors">Gunawardene M, Andrade J, Sanders P</p>
+  <p class="article-summary">A review of when, for whom and how to pursue early rhythm control and ablation in atrial fibrillation, based on contemporary evidence favoring earlier rhythm control.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>早期節律控制證據越來越強，心臟科朋友們一定很開心！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>我們血液科只負責抗凝血，節律的事就交給心臟科啦。</div></div>
+</div>
+<div class="article-card" id="a-19">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidoa2600124</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidoa2600124" target="_blank" rel="noopener">ER2001, an In Vivo Self-Assembled Small Interfering RNA Targeting Huntingtin in Huntington’s Disease</a>
+  </div>
+  <p class="article-authors">Wu T, Chen X, Lin L, Chen X et al.</p>
+  <p class="article-summary">ER2001 is a plasmid DNA-based therapy that uses the liver as a bioreactor to self-assemble siRNA that lowers huntingtin in Huntington's disease.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用肝臟當生物反應器來做 siRNA，這個點子真的很酷欸！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>肝臟：我只是想好好代謝，怎麼還要兼職做藥廠啊。</div></div>
+</div>
+<div class="article-card" id="a-22">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidpha2600178</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidpha2600178" target="_blank" rel="noopener">Middle East Respiratory Syndrome among Two Travelers Returning to France, November 2025</a>
+  </div>
+  <p class="article-authors">Bal A, van den Bogaart L, Maisa A, Oblette A et al.</p>
+  <p class="article-summary">Two MERS-CoV infections were identified in travelers returning to France in November 2025. One, a heart transplant recipient, developed pneumonia and recovered with remdesivir, and the other had mild disease.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>監測和通報做得很即時，兩位病人都康復了真是太好了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>旅遊回來帶的紀念品竟然是 MERS，這個伴手禮我不要啦。</div></div>
+</div>
+<div class="article-card" id="a-23">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evidmr2500141</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evidmr2500141" target="_blank" rel="noopener">A 48-Year-Old Woman with Palpitations and Shortness of Breath</a>
+  </div>
+  <p class="article-authors">Kasraian L, Broome C</p>
+  <p class="article-summary">A Morning Report case of a 48-year-old woman with palpitations and shortness of breath, inviting readers to build a differential diagnosis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>晨會病例討論永遠是最好的學習方式，推推！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>心悸又喘，鑑別診斷一長串，我只想先去喝杯咖啡啦。</div></div>
+</div>
+</div>
+</details>
+<details class="noabs-block">
+  <summary><b>12</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  
+<div class="journal-section" id="n-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">6</span>
+  </div>
+  
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022354" target="_blank" rel="noopener">Getting a grip on fitness in myelodysplastic syndrome</a>
+  </div>
+  <p class="article-authors">Hadjis A, McCurdy S</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021995" target="_blank" rel="noopener">Cognitive screening for adults with sickle cell disease</a>
+  </div>
+  <p class="article-authors">Longoria J, Heitzer A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026023256" target="_blank" rel="noopener">Celebrating 10 years of Blood Advances</a>
+  </div>
+  <p class="article-authors">Bollard C, Weyrich A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022682" target="_blank" rel="noopener">Grip strength and incremental value in MDS</a>
+  </div>
+  <p class="article-authors">Liao N, Ye T</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021513" target="_blank" rel="noopener">Thrombin generation and bone health in bleeding disorders</a>
+  </div>
+  <p class="article-authors">Citla-Sridhar D, Chung S, Brown A, Crary S et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021205" target="_blank" rel="noopener">Bone mineral density in hemophilia and VWD</a>
+  </div>
+  <p class="article-authors">Battafarano G, Lancellotti S, Sacco M, Del Fattore A et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-journal-of-clinical-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Clinical Oncology</span>
+    <span class="journal-count">3</span>
+  </div>
+  
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1200/jco-26-01597</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-01597" target="_blank" rel="noopener">The Patient Who Did Not Have Cancer</a>
+  </div>
+  <p class="article-authors">Joshua A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1200/jco-26-02842</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-02842" target="_blank" rel="noopener">From De-Escalation to Elimination: Can We Omit Surgery After Neoadjuvant Therapy?</a>
+  </div>
+  <p class="article-authors">Pfob A, Heil J, Thompson A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1200/jco-26-02523</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1200/jco-26-02523" target="_blank" rel="noopener">Surgical Margin Width and Re-Excision in Ductal Carcinoma In Situ</a>
+  </div>
+  <p class="article-authors">Obeid M, Mokbel K</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-nejm-evidence">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">NEJM Evidence</span>
+    <span class="journal-count">3</span>
+  </div>
+  
+<div class="article-card" id="a-17">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evide2600418</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evide2600418" target="_blank" rel="noopener">The Liver Machinery — Toward Endogenous HTT -Lowering Therapy in Huntington’s Disease</a>
+  </div>
+  <p class="article-authors">Bachoud-Lévi A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-20">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evide2600431</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evide2600431" target="_blank" rel="noopener">Building Synergy for Deceased Donor Trials — Lessons from the CINERGY Pilot Trial</a>
+  </div>
+  <p class="article-authors">Patel M, Malinoski D</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-21">
+  <div class="article-meta"><span class="badge">📅 2026-12-22</span><span class="badge">DOI: 10.1056/evide2600471</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1056/evide2600471" target="_blank" rel="noopener">Ketamine Treatment in a Medical Setting after a Suicide Attempt — Who, When, and Where? It’s Complicated</a>
+  </div>
+  <p class="article-authors">Cusin C, Silbersweig D</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-12-23 03:19 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
