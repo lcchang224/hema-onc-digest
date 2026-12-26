@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-12-26</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block, .noabs-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary, .noabs-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-12-26 02:59 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>37</b> articles</span>
+  <span>📚 <b>2</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>4</b> set aside</span>
+  <span>📄 <b>19</b> no abstract</span>
+  
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 T-cell lymphoma</span> <a href="#a-4">Nodal peripheral T-cell lymphoma: a prognostic index developed by the T-Cell Project</a> <span class="radar-journal">· Blood Advances</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-blood-advances">Blood Advances <span style="opacity:.6">(4)</span></a><a href="#j-transplantation-and-cellular-therapy">Transplantation and Cellular Therapy <span style="opacity:.6">(33)</span></a></div>
+</div>
+<div class="journal-section" id="j-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">4</span>
+  </div>
+  
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026020859" target="_blank" rel="noopener">FLT3 mutations in myelodysplastic syndromes and chronic myelomonocytic leukemia: a multicenter analysis</a>
+  </div>
+  <p class="article-authors">Rodríguez-Sevilla J, Chien K, Li Z, Jelloul F et al.</p>
+  <p class="article-summary">In a 115-patient multicenter cohort of FLT3-mutant MDS and CMML, the clinicogenomic features and outcomes of these patients were compared to define the role of FLT3 outside AML.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>FLT3 在 MDS 和 CMML 的角色終於有多中心資料可以看了，超實用的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>FLT3 又跑出來刷存在感了，這次連 MDS 和 CMML 都不放過齁。</div></div>
+</div>
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026020917" target="_blank" rel="noopener">CD19-CD28 costimulatory bispecific antibody plus glofitamab in R/R B-NHL: a phase 1 dose-escalation study</a>
+  </div>
+  <p class="article-authors">Dickinson M, Korfi K, Hutchings M, Morschhauser F et al.</p>
+  <p class="article-summary">This phase 1 dose-escalation trial tested the CD19-CD28 costimulatory bispecific RO7443904 combined with glofitamab in R/R B-NHL to boost T-cell activation.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>雙特異性抗體加上共刺激訊號，glofitamab 有神隊友了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>T 細胞都已經被雙抗拉去上班了，現在還要幫它加油打氣，真的是不給休息啊。</div></div>
+</div>
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021159" target="_blank" rel="noopener">Treatment journey and outcomes of patients with RRMM after quadruple-class exposure: a critical unmet need</a>
+  </div>
+  <p class="article-authors">Hansen D, Wang L, Gu F, Acheampong T et al.</p>
+  <p class="article-summary">This retrospective study follows RRMM patients exposed to four drug classes including anti-BCMA therapy, showing poor prognosis and limited options.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把 quadruple-class exposed 的病人看清楚，才知道新藥要往哪裡走嘛！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>四種藥都用過了還能怎麼辦，這個 unmet need 真的是每天都在提醒我們啦。</div></div>
+</div>
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge radar">🎯 T-cell lymphoma</span><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021721" target="_blank" rel="noopener">Nodal peripheral T-cell lymphoma: a prognostic index developed by the T-Cell Project</a>
+  </div>
+  <p class="article-authors">Luminari S, Shokun N, Conte L, Filonenko K et al.</p>
+  <p class="article-summary">Using 1465 PTCL patients from the International T-Cell Project 2, the authors describe real-world treatment patterns and develop and externally validate a contemporary prognostic index.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>新的 PTCL 預後指標又有大型真實世界資料撐腰，臨床上超好用喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PTCL 的預後模型又多一個了，不知道下次門診會不會真的有人記得算。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">33</span>
+  </div>
+  
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.06</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.06.050" target="_blank" rel="noopener">System-level Redesign of an Allogeneic Hematopoietic Cell Transplantation Program Associated With High One-year Survival and Reduced Cost</a>
+  </div>
+  <p class="article-authors">Holtan S, Herr M, Mallhi K, Boersch T et al.</p>
+  <p class="article-summary">Standardizing practice across an allo-HCT program was associated with high one-year survival and reduced costs in a single-center retrospective cohort.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>流程標準化真的能救命又省錢，太棒了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來少一點各憑本事、多一點 SOP，結果就會變好，真是驚人的發現齁。</div></div>
+</div>
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.04</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.04.021" target="_blank" rel="noopener">Incidence, Risk Factors and Outcomes of Sinusoidal Obstruction Syndrome in Patients Undergoing Allogeneic Hematopoietic Cell Transplantation With PTCy-Based Prophylaxis</a>
+  </div>
+  <p class="article-authors">Creus-Vilalta L, Suárez-Lledó M, Martínez-Sánchez J, de Moner B et al.</p>
+  <p class="article-summary">This study reports the incidence, risk factors and outcomes of sinusoidal obstruction syndrome in allo-HCT patients receiving PTCy-based GVHD prophylaxis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PTCy 時代的 SOS 資料很需要，這篇補上缺口了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PTCy 擋住了 GVHD，結果肝臟又出來鬧場，真是按下葫蘆浮起瓢。</div></div>
+</div>
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.036" target="_blank" rel="noopener">Comparison of Late Effects and Quality of Life by Donor Type in Long-Term Survivors of Severe Aplastic Anemia after Hematopoietic Cell Transplantation</a>
+  </div>
+  <p class="article-authors">Slaught M, Onstad L, Carpenter P, Keel S et al.</p>
+  <p class="article-summary">This study compares late effects and quality of life by donor type among long-term survivors of severe aplastic anemia after HCT.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>SAA 長期存活者的生活品質終於被好好看見了，很暖心喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>救活了還不夠，現在連晚期副作用都要被追著算帳啦。</div></div>
+</div>
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.052" target="_blank" rel="noopener">Patient‑Reported Late Effects in Allogeneic Hematopoietic Stem Cell Transplantation Survivorship: A Nationwide Population‑Based Study</a>
+  </div>
+  <p class="article-authors">Engedal M, Nørskov K, Tolver A, Kristensen L et al.</p>
+  <p class="article-summary">A nationwide population-based study characterizes the multidimensional burden of patient-reported late effects in allo-HCT survivors.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用病人自己的回報來看晚期影響，超貼近真實生活的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來活下來之後問卷還要填很多頁，存活者也不輕鬆耶。</div></div>
+</div>
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.036" target="_blank" rel="noopener">Lineage Plasticity–Mediated Resistance to CD7-Directed CAR-T Therapy in Relapsed/Refractory T-ALL/LBL</a>
+  </div>
+  <p class="article-authors">Niu J, Wang K, Qiu S, Xiang F et al.</p>
+  <p class="article-summary">A phase I trial of recyclable CD7 CAR-T in R/R T-ALL/LBL explores relapse mechanisms, identifying lineage plasticity as a route of resistance.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>搞清楚 CD7 CAR-T 為什麼復發，下一代設計就有方向了喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>癌細胞想換個譜系逃跑，真的是比人還會見風轉舵啊。</div></div>
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.021" target="_blank" rel="noopener">Treatment of Severe Acute Graft-Versus-Host Disease Refractory to Multiple Lines of Therapy: Real-World Data from 317 Adults Treated with the Multiple-Donor Bone Marrow-Derived Mesenchymal Stromal Cell Preparation Tomostrocel</a>
+  </div>
+  <p class="article-authors">Verbeek M, Bonig H, Ayuk F, Bug G et al.</p>
+  <p class="article-summary">Real-world data from 317 adults with multi-refractory severe aGVHD treated with the multiple-donor MSC product Tomostrocel.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>317 位病人的真實世界資料，給難治 aGVHD 多了一個選項耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>都已經多線治療失敗了還要拚，這些病人真的是在跟命運搏鬥啦。</div></div>
+</div>
+<div class="article-card" id="a-17">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.007" target="_blank" rel="noopener">Differential Impact of Graft-Versus-Host Disease Prophylaxis on Cytomegalovirus Infection and Survival Outcomes after Cord Blood Transplantation in the Era of Letermovir</a>
+  </div>
+  <p class="article-authors">Kawamura S, Akahoshi Y, Nakasone H, Uchida N et al.</p>
+  <p class="article-summary">This study examines how GVHD prophylaxis affects CMV infection and survival after cord blood transplantation in the letermovir era.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>letermovir 時代的臍帶血移植資料，臨床選擇更有依據囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>臍帶血移植要顧 GVHD 又要顧 CMV，真是兩頭燒啊。</div></div>
+</div>
+<div class="article-card" id="a-19">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.010" target="_blank" rel="noopener">Research Progress of T Cell Metabolism in Graft-Versus-Host Disease</a>
+  </div>
+  <p class="article-authors">Ding Y, Hu B, Zhang C</p>
+  <p class="article-summary">This review summarizes how T cell metabolism drives alloreactive responses in GVHD and may offer therapeutic targets.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>從代謝角度看 GVHD，整理得很清楚，新靶點可期啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>T 細胞連吃什麼都要被研究，真的是被盯得很緊耶。</div></div>
+</div>
+<div class="article-card" id="a-20">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.07</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.07.006" target="_blank" rel="noopener">Oral Sodium Butyrate Supplementation, Gut Microbiome Modulation, and Reduced Acute Graft-Versus-Host Disease After Allogeneic Hematopoietic Stem Cell Transplantation</a>
+  </div>
+  <p class="article-authors">Kim S, Seo H, Jo S, Rahim M et al.</p>
+  <p class="article-summary">Oral sodium butyrate supplementation modulated the gut microbiome and was associated with reduced acute GVHD after allo-HSCT.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>一顆丁酸鈉就能調腸道菌又降 GVHD，簡單又實用耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>腸道菌再度證明自己才是移植的幕後老大齁。</div></div>
+</div>
+<div class="article-card" id="a-21">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.030" target="_blank" rel="noopener">Targeting Interleukin-1 to Prevent Immune Effector Cell-Associated Neurotoxicity: A Comparative Real-World Study of Axicabtagene Ciloleucel Therapy in Lymphoma Patients with and without Anakinra Prophylaxis</a>
+  </div>
+  <p class="article-authors">Piñana J, Chorão P, Hernandez-Boluda J, Micó-Cerdà M et al.</p>
+  <p class="article-summary">A real-world comparison of axi-cel recipients with and without anakinra prophylaxis evaluates whether IL-1 blockade prevents ICANS.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>anakinra 預防 ICANS 有真實世界證據，神經毒性有救了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又多一種要記得開的預防藥，藥單越來越長了啦。</div></div>
+</div>
+<div class="article-card" id="a-22">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.042" target="_blank" rel="noopener">Donor-Derived Distinct Neutrophil Subsets in the G-CSF-Mobilized Peripheral Blood Grafts Predict Acute GVHD Development</a>
+  </div>
+  <p class="article-authors">Dai H, Zhang C, Zhang H, Jiang C et al.</p>
+  <p class="article-summary">Distinct donor neutrophil subsets in G-CSF-mobilized grafts were found to predict acute GVHD development.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>移植物裡的嗜中性球亞群居然能預測 GVHD，好酷喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來嗜中性球也不是路人甲，這下又多一個要流式的項目了。</div></div>
+</div>
+<div class="article-card" id="a-24">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.028" target="_blank" rel="noopener">Impact of a Pharmacist-Driven Survivorship Clinic on Adherence to Screening and Preventive Care after Allogeneic Hematopoietic Cell Transplant</a>
+  </div>
+  <p class="article-authors">Seago K, Smith A, Yingling S, Dillaman M et al.</p>
+  <p class="article-summary">A pharmacist-driven survivorship clinic improved adherence to screening and preventive care after allo-HCT.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>藥師主導的存活者門診真的很讚，團隊合作萬歲！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來叫病人乖乖做篩檢，需要藥師出馬才行啊。</div></div>
+</div>
+<div class="article-card" id="a-29">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.030" target="_blank" rel="noopener">Transcriptional Signatures Associated With Etiology of Post-Hematopoietic Cell Transplant Lung Injury</a>
+  </div>
+  <p class="article-authors">Goodman J, Stanaway I, Krueger M, Lee Y et al.</p>
+  <p class="article-summary">Transcriptional signatures were evaluated for distinguishing infectious from noninfectious lung injury after alloHCT.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用基因表現分辨感染和非感染肺損傷，臨床上超需要的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>肺部一出事就是抗生素、類固醇一起上，有個訊號可以分辨真的很香耶。</div></div>
+</div>
+<div class="article-card" id="a-31">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.020" target="_blank" rel="noopener">Incidence Rates of Immune-related Adverse Events and Their Correlation With Response in Hematological Malignancies Treated With Chimeric Antigen Receptor T-cells</a>
+  </div>
+  <p class="article-authors">Li Z, Tan W, Lei S, Xiao Y et al.</p>
+  <p class="article-summary">A pooled analysis assesses CAR-T-related adverse event incidence, including CRS, and its correlation with response in hematologic malignancies.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>大型整合分析來看 CRS 和療效的關係，終於有比較明確的答案了喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>CRS 越嚴重療效越好嗎？這個老問題大家吵很久了啦。</div></div>
+</div>
+<div class="article-card" id="a-32">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.041" target="_blank" rel="noopener">Child Opportunity Index and Survival after Pediatric Hematopoietic Cell Transplantation for Acute Leukemia</a>
+  </div>
+  <p class="article-authors">Lind K, Wu C, Nicklawsky A, Pham D et al.</p>
+  <p class="article-summary">This study evaluates whether neighborhood opportunity, measured by the Child Opportunity Index, is associated with survival after pediatric HCT for acute leukemia.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把社區因素納入移植預後，超有社會關懷的研究耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來連郵遞區號都能影響存活，基因表示：我不是唯一的變數啦。</div></div>
+</div>
+<div class="article-card" id="a-34">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.016" target="_blank" rel="noopener">A Stem Cell-based Flow Cytometry Assay to Predict Post-transplantation Relapse in Patients With Myelodysplastic Syndromes With Excess Blasts: A Prospective Study</a>
+  </div>
+  <p class="article-authors">Wu W, Luo Y, Li S, Xu L et al.</p>
+  <p class="article-summary">In 143 MDS-EB patients undergoing allografting, a flow assay of MDS stem cells predicted post-transplant relapse and survival.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用 MDS 幹細胞流式預測復發，這個做法很有潛力耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又要多開一個流式檢查了，流式室的同事請準備好咖啡吧。</div></div>
+</div>
+<div class="article-card" id="a-35">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.033" target="_blank" rel="noopener">A Novel Conditioning Regimen Incorporating Low-Dose Cyclophosphamide and Thiotepa for Haploidentical Hematopoietic Stem Cell Transplantation in Pediatric Patients with Severe Aplastic Anemia at High Risk of Cardiotoxicity</a>
+  </div>
+  <p class="article-authors">Zhang F, Suo P, Hu G, Bai L et al.</p>
+  <p class="article-summary">A prospective single-arm trial tested a low-dose cyclophosphamide plus thiotepa conditioning regimen for haploidentical HSCT in children with SAA at high cardiotoxicity risk.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>減少環磷醯胺的心臟毒性，小朋友的心臟有保障了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>把 Cy 減量再加 thiotepa，心臟是安全了，藥師的計算功力要升級囉。</div></div>
+</div>
+<div class="article-card" id="a-38">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.041" target="_blank" rel="noopener">Reduced-Dose Post-Transplant Cyclophosphamide (PTCy 40-40) in Allogeneic Hematopoietic Cell Transplantation</a>
+  </div>
+  <p class="article-authors">Scarpetti L, Zhao Q, Ikeda D, Sen J et al.</p>
+  <p class="article-summary">A two-center retrospective analysis evaluates outcomes with reduced-dose PTCy 40-40 mg/kg compared with the standard 50 mg/kg dose.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PTCy 減量如果也有效，毒性就能少很多，太期待了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PTCy 劑量越調越細，下次是不是要出 30-30 啊。</div></div>
+</div>
+<div class="article-card" id="a-40">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.009" target="_blank" rel="noopener">Abatacept in Combination With ATLG Reduces Acute GvHD Incidence and Improves Outcomes of Children Transplanted From Mismatched Unrelated Donors: A Real-World, Multicenter, Retrospective Study</a>
+  </div>
+  <p class="article-authors">Quagliarella F, Becci M, Buechner J, Becilli M et al.</p>
+  <p class="article-summary">In children receiving mismatched unrelated donor transplants, adding abatacept to ATLG reduced acute GVHD and improved outcomes in a multicenter retrospective study.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>abatacept 加 ATLG 對小朋友的錯配移植很有幫助，好消息喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>錯配移植本來就像在走鋼索，現在多條安全繩也不錯啦。</div></div>
+</div>
+<div class="article-card" id="a-41">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.046" target="_blank" rel="noopener">Real-World Comparison of Axicabtagene Ciloleucel and Lisocabtagene Maraleucel in Relapsed/Refractory Large B-Cell Lymphoma: A Target Trial Emulation</a>
+  </div>
+  <p class="article-authors">Zuber M, Tan C, Caballero J, Somanath P et al.</p>
+  <p class="article-summary">A target trial emulation compares axi-cel and liso-cel for R/R LBCL regarding real-world effectiveness and safety.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>沒有頭對頭試驗，用 target trial emulation 來比，聰明喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>兩款 CAR-T 又要被拉出來比，粉絲們準備開戰了齁。</div></div>
+</div>
+<div class="article-card" id="a-44">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.055" target="_blank" rel="noopener">Impact of Graft-versus-Host Disease on Relapse and Survival in Adults With B-Cell Acute Lymphoblastic Leukemia Undergoing Allogeneic Hematopoietic Stem Cell Transplantation Plus Post-Transplant Cyclophosphamide in Resource-Limited Settings</a>
+  </div>
+  <p class="article-authors">Gutiérrez-Aguirre C, De la Garza-Salazar F, Jaime-Pérez J, Cantú-Rodríguez O et al.</p>
+  <p class="article-summary">This study examines how GVHD affects relapse and survival in adults with B-ALL undergoing allo-HSCT with PTCy in resource-limited settings.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>資源有限的地區也能提供 PTCy 移植資料，很珍貴喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>GVHD 帶來 GVL 但也帶來麻煩，真的是有一好沒兩好啦。</div></div>
+</div>
+<div class="article-card" id="a-45">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.07</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.07.004" target="_blank" rel="noopener">Impact of Early Bloodstream Infections on Clinical Outcomes Following Allogeneic Hematopoietic Cell Transplantation with Post-Transplant Cyclophosphamide-Based GVHD Prophylaxis</a>
+  </div>
+  <p class="article-authors">Shahzad M, Amin M, Munir A, Patan S et al.</p>
+  <p class="article-summary">This study evaluates how early bloodstream infections affect outcomes after allo-HCT with PTCy-based GVHD prophylaxis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>早期血流感染的影響被量化，臨床上更能提早防範囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PTCy 是少了 GVHD，但細菌可沒有放過你喔。</div></div>
+</div>
+<div class="article-card" id="a-46">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.038" target="_blank" rel="noopener">Donor HLA-E*01:06 Confers Protection from Relapse and Improved Survival after T-Cell Depleted Matched Unrelated Donor Hematopoietic Cell Transplantation</a>
+  </div>
+  <p class="article-authors">Lucas J, Hewerdine S, Voiniciuc D, Turner T et al.</p>
+  <p class="article-summary">In T-cell depleted matched unrelated donor HCT, donor HLA-E*01:06 was associated with lower relapse and better survival. This suggests the non-classical HLA-E locus may matter for donor selection.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>HLA-E 這個冷門基因居然藏著抗復發的秘密，超有趣的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>HLA-A、B、C 還沒選完，現在又多一個 HLA-E 要考慮，選donor的人要哭了啦。</div></div>
+</div>
+<div class="article-card" id="a-48">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.001" target="_blank" rel="noopener">Effect of Stem Cell Cryopreservation on Day 60 Donor Chimerism in Unrelated Donor Allogeneic Stem Cell Transplantation Using Reduced-Intensity Conditioning and ATG-Based GVHD Prophylaxis</a>
+  </div>
+  <p class="article-authors">Abduallah Y, Allan D, Atkins H, Bredeson C et al.</p>
+  <p class="article-summary">The study examined how graft cryopreservation affects day 60 donor chimerism in unrelated donor allo-HCT with RIC and ATG-based GVHD prophylaxis. Cryopreservation has become common, but its effect on chimerism is not well established.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>冷凍移植物越來越普遍，有人認真研究 chimerism 的影響，實用度滿分喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>把幹細胞冰起來還要擔心 chimerism，這下連冰箱都有壓力了啦。</div></div>
+</div>
+<div class="article-card" id="a-50">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.032" target="_blank" rel="noopener">Acalabrutinib for Treatment of Steroid-Refractory Chronic Graft Versus Host Disease</a>
+  </div>
+  <p class="article-authors">Pidala J, Choe H, Alousi A, Kitko C et al.</p>
+  <p class="article-summary">A multicenter phase II trial tested acalabrutinib in steroid-refractory chronic GVHD, with NIH best overall response rate as the primary endpoint. Safety and response duration were secondary endpoints.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>SR-cGVHD 又多了一個 BTK 抑制劑的選擇，患者有福了耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>cGVHD 的藥越來越多，我們的處方選擇障礙也越來越嚴重囉。</div></div>
+</div>
+<div class="article-card" id="a-51">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.03</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.03.041" target="_blank" rel="noopener">Neurotoxicity in Older Patients with Relapsed or Refractory Large B-Cell Lymphoma Treated with Chimeric Antigen Receptor T-Cell Therapy: A Multicenter Study</a>
+  </div>
+  <p class="article-authors">Tun A, Patel R, St-Pierre F, Ouchveridze J et al.</p>
+  <p class="article-summary">A multicenter study examined ICANS/neurotoxicity in older patients with relapsed or refractory LBCL receiving anti-CD19 CAR-T. It looks at incidence and risk factors in this vulnerable group.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>長輩也能接受 CAR-T，還有人幫忙整理神經毒性風險，超貼心的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>年紀大了還要被 ICANS 刁難，連 CAR-T 都不放過阿公阿嬤欸。</div></div>
+</div>
+<div class="article-card" id="a-52">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.04</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.04.038" target="_blank" rel="noopener">Factors Associated with Receipt of Allogeneic Hematopoietic Cell Transplant and NMDP Donor Search in Older Adults with Acute Myeloid Leukemia</a>
+  </div>
+  <p class="article-authors">Preussler J, Meyer C, Burns L, Ouayogodé M et al.</p>
+  <p class="article-summary">This study identified patient, physician, and hospital factors associated with receiving allo-HCT and NMDP donor search in older adults with AML. It highlights underuse of active treatment in this group.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>point 到老年 AML 移植的可近性問題，這種研究很有意義喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來不是病人不適合移植，是系統先放棄他們，真讓人嘆氣啦。</div></div>
+</div>
+<div class="article-card" id="a-53">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.022" target="_blank" rel="noopener">Comprehensive, Simplified, and Objective Comorbidity Assessment before Allogeneic Hematopoietic Cell Transplantation: A Comparative Cohort Study</a>
+  </div>
+  <p class="article-authors">Iovino L, Ma N, Davis C, Glockling L et al.</p>
+  <p class="article-summary">This cohort study compared several comorbidity indices for risk stratification before allo-HCT, weighing comprehensiveness, simplicity, and objectivity.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有人幫我們比較哪個 comorbidity index 最好用，省時又省力耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又多一個指數比較，下次 HCT-CI 還是照用吧，習慣了啦。</div></div>
+</div>
+<div class="article-card" id="a-54">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.043" target="_blank" rel="noopener">Peripheral Neuropathy After Allogeneic Hematopoietic Stem Cell Transplantation: Incidence, Risk Factors, and Electrophysiologic Features</a>
+  </div>
+  <p class="article-authors">Kurosawa S, Ishizaka Y, Tanaka K, Nagata R et al.</p>
+  <p class="article-summary">The study characterizes the incidence, risk factors, and electrophysiologic features of peripheral neuropathy after allo-HSCT. It addresses an uncommon but clinically important complication.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>移植後神經病變常被忽略，這篇把它整理清楚，超有幫助的喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>移植後問題已經夠多了，現在連手腳麻都要加進清單，真的是永遠看不完啦。</div></div>
+</div>
+<div class="article-card" id="a-55">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.037" target="_blank" rel="noopener">Observational Comparison of Overall Survival between Phase 1b Orca-T and Registry-Based Post-Transplant Cyclophosphamide Patients</a>
+  </div>
+  <p class="article-authors">Oliai C, Gandhi A, Hoeg R, Muffly L et al.</p>
+  <p class="article-summary">This observational study compared overall survival of phase 1b Orca-T recipients with registry-based PTCy patients. Both approaches improve GVHD control versus tacrolimus/methotrexate.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>Orca-T 對上 PTCy，這場世紀對決好精彩，期待後續結果喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>跨試驗和登錄資料比較，嗯，統計老師看了可能要先深呼吸啦。</div></div>
+</div>
+<div class="article-card" id="a-57">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.10.001" target="_blank" rel="noopener">Advances in CAR-T and CAR-NK Cell Therapy in Follicular Lymphoma: A Review</a>
+  </div>
+  <p class="article-authors">Yan S, Liu W, Zhou M, Xiao Y</p>
+  <p class="article-summary">This review covers CAR-T and CAR-NK cell therapy in follicular lymphoma, focusing on high-risk disease such as POD24, double-refractory, and transformed disease.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>FL 高風險族群終於有更多細胞治療的選擇，整理得超完整耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>以前說 FL 很惰性，現在一堆 CAR 在排隊，惰性的只剩我們看論文的速度啦。</div></div>
+</div>
+<div class="article-card" id="a-58">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.019" target="_blank" rel="noopener">Impact of a Discharge-Focused Central Line Strategy on Reducing Line-Related Morbidity in Pediatric Allogeneic Hematopoietic Cell Transplantation (AlloHCT)</a>
+  </div>
+  <p class="article-authors">Ryan M, Garcia M, Jin Z, Bhatia M et al.</p>
+  <p class="article-summary">This study evaluated a discharge-focused central line strategy to reduce line-related morbidity in pediatric allo-HCT, addressing infection, thrombosis, and mechanical complications.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>出院前就規劃好中央靜脈導管，小朋友少受罪，太貼心了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來拔管時機也能寫成論文，下次查房我也要認真提拔管喔。</div></div>
+</div>
+<div class="article-card" id="a-59">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.029" target="_blank" rel="noopener">Venetoclax-Augmented RIC Allogeneic HCT With PTCy-Based GVHD Prophylaxis and Venetoclax/Azacitidine Maintenance for Poor Risk MDS and AML</a>
+  </div>
+  <p class="article-authors">Murdock H, Hebert K, Gooptu M, Shapiro R et al.</p>
+  <p class="article-summary">This study tested venetoclax-augmented RIC allo-HCT with PTCy-based GVHD prophylaxis and ven/aza maintenance in poor-risk MDS and AML. The goal is to reduce post-transplant relapse.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>移植前後都加 ven，預防復發的想法很積極，期待數據喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>Ven 從頭用到尾，血球數大概也要抗議罷工了啦。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>4</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-lancet-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Oncology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/s1470-2045(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1470-2045(26)00380-3" target="_blank" rel="noopener">The Global Initiative for Cancer Registry Development: a capacity-building programme to save lives</a>
+  </div>
+  <p class="article-authors">Mery L, Znaor A, Piñeros M, Steliarova-Foucher E et al.</p>
+  <p class="article-summary">This article describes a capacity-building programme to develop population-based cancer registries worldwide, where high-quality registries exist in fewer than one in three countries.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>癌症登記是所有癌症防治的基礎，這個計畫很有意義耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>沒有登記資料就像沒有病歷還要寫論文，大家一起加油吧。</div></div>
+</div>
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/s1470-2045(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1470-2045(26)00388-8" target="_blank" rel="noopener">Estimated global treatment costs for 31 cancer types by stage, year, and follow-up period: a systematic review and modelling study</a>
+  </div>
+  <p class="article-authors">Ward Z, Figi J, Reddy C, Bischops A et al.</p>
+  <p class="article-summary">A systematic review and modelling study estimates global direct treatment costs for 31 cancer types by stage, year, and follow-up period.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有全球癌症治療花費的完整估算，做健保政策的人一定很愛！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>看完這些數字，錢包和心臟都要先吃顆保心丸啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="o-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-33">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.016" target="_blank" rel="noopener">Effect of Mesenchymal Stem Cells on Peripheral Immune Cells in Multiple Sclerosis: Results from an International Phase 2 Clinical Trial</a>
+  </div>
+  <p class="article-authors">Schiavetti I, Freedman M, Thebault S, Ivaldi F et al.</p>
+  <p class="article-summary">In the MESEMS phase 2 trial, autologous MSCs did not change MRI activity in MS but were studied for effects on peripheral immune cells.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>即使主要終點沒達成，還是挖出免疫生物學資訊，很用心喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>MRI 沒反應，只好轉去看免疫細胞，這就是所謂的次要分析求生術齁。</div></div>
+</div>
+<div class="article-card" id="a-43">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2025.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2025.09.041" target="_blank" rel="noopener">Understanding Diversity: An ASTCT-NMDP ACCESS Initiative Survey of the Hematopoietic Cell Transplant and Cellular Therapy Workforce in the United States</a>
+  </div>
+  <p class="article-authors">Pereda Ginocchio M, Ramos K, Espinoza-Gutarra M, Ghalehsari N et al.</p>
+  <p class="article-summary">A survey assesses diversity within the US HCT and cellular therapy workforce under the ASTCT-NMDP ACCESS Initiative.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>重視人才多元性，對整個領域的未來很有幫助耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這篇不能治療病人，但可以讓大家的人力問卷更完整啦。</div></div>
+</div>
+</div>
+</details>
+<details class="noabs-block">
+  <summary><b>19</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  
+<div class="journal-section" id="n-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022584" target="_blank" rel="noopener">From predicting survival to models that guide treatment</a>
+  </div>
+  <p class="article-authors">Telen M</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-transplantation-and-cellular-therapy">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Transplantation and Cellular Therapy</span>
+    <span class="journal-count">18</span>
+  </div>
+  
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.06</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.06.055" target="_blank" rel="noopener">Comment on “Poor Graft Function (PGF) Following In Vivo T Cell-depleted Allogeneic Stem Cell Transplantation: The Role of Delayed Immune Reconstitution”</a>
+  </div>
+  <p class="article-authors">Zhu Y, Tian S</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2666-6367(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2666-6367(26)00972-3" target="_blank" rel="noopener">Officers and Directors of ASTCT</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.040" target="_blank" rel="noopener">Magnitude of Soluble C5b-9 Elevation and Survival in Adults With Transplant-Associated Thrombotic Microangiopathy:A Retrospective Cohort Study</a>
+  </div>
+  <p class="article-authors">Pan T, Lu S, Han Y, Qi J et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.038" target="_blank" rel="noopener">Reply to Comment on “Poor Graft Function Following In Vivo T Cell-Depleted Allogeneic Stem Cell Transplantation: The Role of Delayed Immune Reconstitution”</a>
+  </div>
+  <p class="article-authors">Murgia D, Lussana F, Rambaldi A, Grassi A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-18">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.008" target="_blank" rel="noopener">Mesenchymal Stromal Cells in Multiple Sclerosis Beyond the Clinical Endpoint</a>
+  </div>
+  <p class="article-authors">Rozenberg A, Ganelin-Cohen E</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-23">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.039" target="_blank" rel="noopener">CAR-T and GvHD: Have We Engineered GvHD Out of Allogeneic CAR‑T Therapy?</a>
+  </div>
+  <p class="article-authors">Ahmed N, Jabeen J</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-25">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2666-6367(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2666-6367(26)00971-1" target="_blank" rel="noopener">Editorial Board</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-26">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.008" target="_blank" rel="noopener">Impact of Donor Weight and Age on Bone-Marrow Stem-Cell Yield in Healthy Bone-Marrow Donors</a>
+  </div>
+  <p class="article-authors">Hamideh D, Visentin S, Fahd M, Dalle J et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-27">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2666-6367(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2666-6367(26)00970-x" target="_blank" rel="noopener">Masthead (Purpose and Scope)</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-28">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.027" target="_blank" rel="noopener">Incidence of Human Leukocyte Antigen Class I Antibodies and Impact on Platelet Engraftment, Transfusions, and Bleeding in Recipients of Gene Therapy for Sickle Cell Disease and Transfusion-Dependent Beta Thalassemia</a>
+  </div>
+  <p class="article-authors">Frangoul H, McManus M, Carroll C, Fossey S et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-30">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.006" target="_blank" rel="noopener">Phase II Study of Allogeneic Hematopoietic Stem Cell Transplantation for Children and Young Adults with Ewing Sarcoma</a>
+  </div>
+  <p class="article-authors">Prete A, Leardini D, Del Vecchio L, Mercolini F et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-36">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.09.004" target="_blank" rel="noopener">Comment on “Clinical Trials in Graft-Versus-Host Disease: Changes in Study Characteristics, Investigated Drugs, and Endpoints Over Time”</a>
+  </div>
+  <p class="article-authors">Jaswanti P, Bilal SS S, Ingole R</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-37">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.007" target="_blank" rel="noopener">Anakinra Prophylaxis in CAR-T Cell Therapy: An Evolving Role, Amidst Persistent Uncertainties</a>
+  </div>
+  <p class="article-authors">Mustapha S, Strati P</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-39">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.056" target="_blank" rel="noopener">Delayed Neurologic and Enterocolitis Reporting Patterns for Ciltacabtagene Autoleucel Versus Idecabtagene Vicleucel in EudraVigilance</a>
+  </div>
+  <p class="article-authors">Buczek T, Barnaś P, Ptaszkowski K, Butrym A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-42">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.007" target="_blank" rel="noopener">Rabbit Antithymocyte Globulin Refractoriness or Induced Lymphocytosis in Alpha-Beta T Cell-Depleted Hematopoietic Cell Transplantation Recipients</a>
+  </div>
+  <p class="article-authors">Dvorak C, Avagyan S, Winestone L, Salinas-Cisneros G et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-47">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2666-6367(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2666-6367(26)00973-5" target="_blank" rel="noopener">Table of Contents</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-49">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.08</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.08.009" target="_blank" rel="noopener">Impact of Conditioning Regimen Intensity and Total Body Irradiation on Outcomes of Allogeneic Hematopoietic Cell Transplantation for Mature T-Cell Lymphomas: A Multicenter Analysis</a>
+  </div>
+  <p class="article-authors">Vanegas Y, Durani U, Khera N, Hilal T et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-56">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtct.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtct.2026.12.006" target="_blank" rel="noopener">Mentor and Mentee: A Dialogue</a>
+  </div>
+  <p class="article-authors">Storb R</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-12-26 02:59 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
