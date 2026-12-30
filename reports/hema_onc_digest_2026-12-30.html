@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2026-12-30</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block, .noabs-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary, .noabs-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2026-12-30 03:31 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>7</b> articles</span>
+  <span>📚 <b>3</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>1</b> set aside</span>
+  <span>📄 <b>1</b> no abstract</span>
+  
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <ul><li><span class="badge radar">🎯 AML genomics</span> <a href="#a-1">Rapid, reliable, comprehensive, and sensitive detection of MDCC in AML by an optimized panel of 6 FISH probes</a> <span class="radar-journal">· Blood Advances</span></li></ul>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-blood-advances">Blood Advances <span style="opacity:.6">(5)</span></a><a href="#j-blood-reviews">Blood Reviews <span style="opacity:.6">(1)</span></a><a href="#j-british-journal-of-haematology">British Journal of Haematology <span style="opacity:.6">(1)</span></a></div>
+</div>
+<div class="journal-section" id="j-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">5</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026020816" target="_blank" rel="noopener">Lipidomic reprogramming links VEGF-dependent CNS adaptation to ferroptosis sensitivity in acute lymphoblastic leukemia</a>
+  </div>
+  <p class="article-authors">Muench V, Koehler R, Abaei A, Rasche V et al.</p>
+  <p class="article-summary">In ALL, VEGF/VEGFR2 signaling drives CNS entry and is linked to lipidomic reprogramming that makes leukemic cells sensitive to ferroptosis. This suggests a possible therapeutic vulnerability in CNS-involved disease.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有人把 CNS 侵犯的機轉講清楚了，鐵死亡可能是新的突破口耶，超有潛力！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又多一條跟脂質有關的路徑，我們的腦袋大概也要跟著重新「重組」一下了啦。</div></div>
+</div>
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge radar">🎯 AML genomics</span><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026020240" target="_blank" rel="noopener">Rapid, reliable, comprehensive, and sensitive detection of MDCC in AML by an optimized panel of 6 FISH probes</a>
+  </div>
+  <p class="article-authors">Shirneshan K, Ganster C, Rittscher K, Hildebrandt B et al.</p>
+  <p class="article-summary">An optimized panel of 6 FISH probes detects MDS-defining cytogenetic changes in AML quickly and sensitively. This helps identify AML-MR patients who may benefit from CPX-351.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>只要六個探針就能快速抓到 MDCC，臨床上超實用，決定 CPX-351 更有底氣囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>在 NGS 當道的年代還有 FISH 出來刷存在感，老將不死啊，不過確實好用啦。</div></div>
+</div>
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021834" target="_blank" rel="noopener">A European study on blood mutation monitoring in children with BRAF V600E-positive Langerhans cell histiocytosis</a>
+  </div>
+  <p class="article-authors">Milne P, Beneforti L, Chinnici A, Coniglio M et al.</p>
+  <p class="article-summary">In children with BRAF V600E-positive LCH, a European multicenter study evaluated monitoring of the mutation in peripheral blood and its prognostic value. It supports blood mutation monitoring as a tool in risk assessment.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>抽血就能追蹤 BRAF V600E，小朋友少挨一針，真是太貼心了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又是一個「抽血就能看」的故事，下一步是不是連診斷都不用見到病人了啊？</div></div>
+</div>
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026019646" target="_blank" rel="noopener">Nonhemostatic effects of recombinant FVIII and emicizumab on endothelial cell function in hemophilia A</a>
+  </div>
+  <p class="article-authors">Olgasi C, Venturin G, Borsotti C, Cucci A et al.</p>
+  <p class="article-summary">The study compares how recombinant FVIII and emicizumab affect endothelial cell function in hemophilia A, beyond their hemostatic roles. It indicates the two treatments may have different extracoagulative effects.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>原來 FVIII 對內皮細胞還有額外功能，這個角度好新鮮喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>凝血因子下班後還在內皮細胞兼差，真是敬業到不行欸。</div></div>
+</div>
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026021957" target="_blank" rel="noopener">Navitoclax and venetoclax with chemotherapy for relapsed/refractory ALL in children and young adults</a>
+  </div>
+  <p class="article-authors">Del Bufalo F, Lissat A, Rosignoli C, Carta R et al.</p>
+  <p class="article-summary">Navitoclax plus venetoclax with chemotherapy was studied in children and young adults with relapsed/refractory ALL to re-induce remission by targeting BCL family proteins. It is a promising salvage combination to enable consolidation.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>BCL-2 加 BCL-XL 雙管齊下，給 R/R ALL 年輕病人多一個希望，讚啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>化療加兩個 BH3 mimetic，血小板應該會哭著跟你說「我先走了」吧。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-blood-reviews">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Reviews</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.blre.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.blre.2026.101454" target="_blank" rel="noopener">Hemophilia B in the age of gene therapy: Closing the gap between innovation and access</a>
+  </div>
+  <p class="article-authors">Siddiqe W, Yuanhong L, Ma L, Maimaitijiang A</p>
+  <p class="article-summary">This narrative review examines gene therapy in hemophilia B and argues that the main challenge is closing the gap between innovation and patient access. It discusses barriers such as cost and delivery.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>基因治療讓 B 型血友病接近治癒，這篇還討論可近性，很有人文關懷喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>神藥是有了，可是價格讓人想直接把錢包也一起輸注啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2026-12-28</span><span class="badge">DOI: 10.1111/bjh.71056</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.71056" target="_blank" rel="noopener">Aldehyde dehydrogenase genetic polymorphisms in haploidentical transplantation with post‐transplant cyclophosphamide</a>
+  </div>
+  <p class="article-authors">Nakaya Y, Miyagawa H, Hirose A, Yae H et al.</p>
+  <p class="article-summary">The study examines whether ALDH genetic polymorphisms, which affect cyclophosphamide detoxification, influence outcomes after haploidentical transplantation with PTCy. It explores a pharmacogenetic factor in transplant results.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把藥物基因學帶進 PTCy haplo，未來可以個人化調整，太酷了吧！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>連 ALDH 多型性都要管，移植的變數是不是永遠都不夠多啊？</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>1</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-annals-of-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Annals of Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.annonc.2026.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.annonc.2026.09.009" target="_blank" rel="noopener">Final results of nivolumab plus ipilimumab versus nivolumab or chemotherapy in microsatellite instability-high/mismatch repair-deficient metastatic colorectal cancer from CheckMate 8HW</a>
+  </div>
+  <p class="article-authors">Lonardi S, Lenz H, Elez E, Jensen L et al.</p>
+  <p class="article-summary">Final CheckMate 8HW results show nivolumab plus ipilimumab maintains superior outcomes over nivolumab or chemotherapy in MSI-H/dMMR metastatic colorectal cancer. This is a solid-tumor immunotherapy study.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>最終結果依然漂亮，MSI-H 大腸癌病人真的賺到了！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這是大腸癌的故事，血液科的我們就安靜在旁邊鼓掌就好囉。</div></div>
+</div>
+</div>
+</details>
+<details class="noabs-block">
+  <summary><b>1</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  
+<div class="journal-section" id="n-british-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">British Journal of Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2026-12-28</span><span class="badge">DOI: 10.1111/bjh.71034</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/bjh.71034" target="_blank" rel="noopener">Real‐world later‐line use of asciminib in Philadelphia‐positive acute lymphoblastic leukaemia</a>
+  </div>
+  <p class="article-authors">Ali H, Tarhini A, St Martin E, McCullough K et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2026-12-30 03:31 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
