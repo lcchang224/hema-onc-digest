@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heme/Onc Digest · 2027-01-01</title>
+  <style>
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ──────────────────────────── */
+:root {
+  --bg: #fbf6f1;
+  --surface: #ffffff;
+  --border: #e7d3c0;
+  --accent: #a04a1c;
+  --accent2: #bf6433;
+  --accent-light: #f5e8dc;
+  --text: #3b2618;
+  --muted: #a8856a;
+  --hehe-bg: #ecfdf5;
+  --hehe-bdr: #059669;
+  --nohehe-bg: #fff7ed;
+  --nohehe-bdr: #d97706;
+  --tag: #f0e3d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f140c;
+    --surface: #2c1d12;
+    --border: #5e3a22;
+    --accent: #d49374;
+    --accent2: #bf8362;
+    --accent-light: #2e1d12;
+    --text: #e8d4be;
+    --muted: #a8856a;
+    --hehe-bg: #03260f;
+    --hehe-bdr: #16a34a;
+    --nohehe-bg: #1a0e02;
+    --nohehe-bdr: #ca8a04;
+    --tag: #3a2818;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  }
+}
+
+/* ── Base ───────────────────────────────────── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ─────────────────────────────────── */
+.site-header {
+  background: linear-gradient(135deg, #a04a1c 0%, #bf6433 100%);
+  color: #fff;
+  padding: 1.1rem 1.5rem;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 2px 8px rgba(160,74,28,.3);
+}
+@media (prefers-color-scheme: dark) {
+  .site-header { background: linear-gradient(135deg, #5e3a22 0%, #7a4a2c 100%); }
+}
+.site-header h1 {
+  font-size: 1.05rem; font-weight: 700; flex: 1;
+  letter-spacing: -.01em;
+}
+.header-meta { font-size: .78rem; opacity: .88; white-space: nowrap; }
+
+/* ── Stats bar ──────────────────────────────── */
+.stats-bar {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--border);
+  padding: .55rem 1.5rem;
+  display: flex; gap: 1.25rem; flex-wrap: wrap;
+  font-size: .82rem; color: var(--accent2);
+  font-weight: 500;
+}
+.stats-bar b { font-weight: 700; }
+
+/* ── Layout ─────────────────────────────────── */
+.container {
+  max-width: 900px; margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── TOC / journal nav ──────────────────────── */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-weight: 700; font-size: .82rem; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.toc-links {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+}
+.toc-links a {
+  background: var(--tag);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .22rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  transition: background .15s;
+}
+.toc-links a:hover {
+  background: var(--accent-light);
+  color: var(--accent2);
+  text-decoration: none;
+  border-color: var(--accent2);
+}
+
+/* ── Journal section ────────────────────────── */
+.journal-section { margin-bottom: 2rem; }
+.journal-header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 2px solid var(--accent);
+}
+.journal-icon { font-size: 1.15rem; line-height: 1; }
+.journal-title { font-weight: 700; font-size: .96rem; }
+.journal-count {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  min-width: 1.4rem; text-align: center;
+}
+
+/* ── Article card ───────────────────────────── */
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: .95rem 1rem .9rem;
+  transition: box-shadow .15s;
+}
+.article-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.article-card:hover { box-shadow: var(--shadow-sm); }
+.article-card + .article-card { border-top: 1px solid var(--border); }
+
+.article-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  font-size: .72rem; color: var(--muted);
+  margin-bottom: .35rem;
+}
+.badge {
+  background: var(--tag);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .08rem .38rem;
+  white-space: nowrap;
+}
+
+.badge.radar {
+  background: var(--accent-light);
+  border-color: var(--accent2);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Project radar ──────────────────────────── */
+.radar {
+  background: var(--surface);
+  border: 1px solid var(--accent2);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.radar ul { list-style: none; display: grid; gap: .5rem; }
+.radar li { font-size: .9rem; line-height: 1.45; }
+.radar li a { color: var(--text); font-weight: 600; }
+.radar .radar-journal { color: var(--muted); font-size: .8rem; }
+.radar .radar-none { color: var(--muted); font-size: .85rem; }
+
+.article-title {
+  font-weight: 600; font-size: .95rem;
+  line-height: 1.45; margin-bottom: .25rem;
+}
+.article-title a { color: var(--text); }
+.article-title a:hover { color: var(--accent); }
+
+.article-authors {
+  font-size: .8rem; color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+/* ── Summary block ──────────────────────────── */
+.article-summary {
+  font-size: .84rem; color: var(--muted);
+  border-left: 2.5px solid var(--border);
+  padding-left: .6rem;
+  margin: .45rem 0 .65rem;
+  line-height: 1.5;
+}
+
+/* ── 嘻嘻 / 不嘻嘻 ─────────────────────────── */
+.ai-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+@media (max-width: 540px) { .ai-box { grid-template-columns: 1fr; } }
+
+.comment-card {
+  border-radius: 7px;
+  padding: .55rem .7rem;
+  font-size: .81rem; line-height: 1.5;
+}
+.comment-card.hehe {
+  background: var(--hehe-bg);
+  border-left: 3px solid var(--hehe-bdr);
+}
+.comment-card.nohehe {
+  background: var(--nohehe-bg);
+  border-left: 3px solid var(--nohehe-bdr);
+}
+.comment-label {
+  display: block; font-weight: 700; font-size: .72rem;
+  margin-bottom: .18rem; letter-spacing: .03em;
+}
+.comment-card.hehe .comment-label { color: var(--hehe-bdr); }
+.comment-card.nohehe .comment-label { color: var(--nohehe-bdr); }
+
+/* ── Collapsed non-heme tail ────────────────── */
+.other-block, .noabs-block {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 1.25rem;
+}
+.other-block > summary, .noabs-block > summary {
+  cursor: pointer;
+  font-size: .84rem;
+  color: var(--muted);
+  padding: .55rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  list-style-position: inside;
+}
+.other-block > summary:hover, .noabs-block > summary:hover { color: var(--accent2); border-color: var(--accent2); }
+.other-block > summary b, .noabs-block > summary b { color: var(--accent2); }
+.other-block[open] > summary, .noabs-block[open] > summary { margin-bottom: 1.25rem; }
+
+/* ── Empty state ────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  color: var(--muted); font-size: 1rem;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: .76rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ── Responsive tweaks ──────────────────────── */
+@media (max-width: 600px) {
+  .site-header { padding: .85rem 1rem; }
+  .site-header h1 { font-size: .97rem; }
+  .stats-bar { padding: .5rem 1rem; gap: .85rem; }
+  .container { padding: 1rem .75rem 2.5rem; }
+  .article-card { padding: .8rem .75rem; }
+  .journal-header { padding: .55rem .75rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>🩸 Hematology &amp; Oncology Daily Digest</h1>
+  <span class="header-meta">2027-01-01 03:48 UTC</span>
+</header>
+
+<div class="stats-bar">
+  <span>📰 <b>33</b> articles</span>
+  <span>📚 <b>5</b> journals</span>
+  <span>⏱ Past <b>28h</b></span>
+  <span>📉 <b>1</b> set aside</span>
+  <span>📄 <b>11</b> no abstract</span>
+  
+  <span>🤖 AI-summarized</span>
+</div>
+
+<main class="container">
+
+<section class="radar">
+  <div class="toc-title">🎯 Project radar</div>
+  <p class="radar-none">No article today bears directly on a radar topic.</p>
+</section>
+<div class="toc">
+  <div class="toc-title">📚 Journals in this digest</div>
+  <div class="toc-links"><a href="#j-blood-advances">Blood Advances <span style="opacity:.6">(2)</span></a><a href="#j-blood-cancer-discovery">Blood Cancer Discovery <span style="opacity:.6">(1)</span></a><a href="#j-clinical-lymphoma-myeloma-leukemia">Clinical Lymphoma Myeloma &amp; Leukemia <span style="opacity:.6">(2)</span></a><a href="#j-journal-of-thrombosis-and-haemostasis">Journal of Thrombosis and Haemostasis <span style="opacity:.6">(26)</span></a><a href="#j-lancet-haematology">Lancet Haematology <span style="opacity:.6">(2)</span></a></div>
+</div>
+<div class="journal-section" id="j-blood-advances">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Advances</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-0">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026020796" target="_blank" rel="noopener">STI-8591: a novel FLT3 inhibitor targeting resistant FLT3 mutations and central nervous system leukemia</a>
+  </div>
+  <p class="article-authors">Zhang Y, Wang H, Wei W, Zhao D et al.</p>
+  <p class="article-summary">STI-8591 is a novel FLT3 inhibitor with preclinical activity against resistant FLT3 mutations and CNS leukemia. It may address two major gaps left by current FLT3 inhibitors.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>連抗藥突變跟中樞神經侵犯都能打，這個 FLT3 抑制劑很有潛力耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又一個前臨床很漂亮的 FLT3 抑制劑，希望人體試驗不要像我的週末一樣說沒就沒啦。</div></div>
+</div>
+<div class="article-card" id="a-1">
+  <div class="article-meta"><span class="badge">📅 2027-01-12</span><span class="badge">DOI: 10.1182/bloodadvances.</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1182/bloodadvances.2026022264" target="_blank" rel="noopener">Association of rare SERPINC1 -encoded variants of antithrombin with venous thromboembolism</a>
+  </div>
+  <p class="article-authors">Sagoo R, Sagoo N, LeGate J, Maluli I et al.</p>
+  <p class="article-summary">In a large biobank of 465,673 people, rare coding SERPINC1 variants were evaluated for genotype-specific VTE risk. The study aims to refine risk beyond antithrombin activity testing.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用大型生物資料庫來分層抗凝血酶缺乏的 VTE 風險，超實用的喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>抗凝血酶活性測了半天還是分不清先天後天，基因終於出來救場囉。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-blood-cancer-discovery">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Blood Cancer Discovery</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-2">
+  <div class="article-meta"><span class="badge">📅 2026-12-31</span><span class="badge">DOI: 10.1158/2643-3230.bcd-</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1158/2643-3230.bcd-26-0310" target="_blank" rel="noopener">Exploiting Macropinocytosis for Therapeutic Intervention in RAS-Mutant Multiple Myeloma</a>
+  </div>
+  <p class="article-authors">Beals N, Ramirez C, Koide A, Hauser A et al.</p>
+  <p class="article-summary">Macropinocytosis is explored as a therapeutic vulnerability in RAS-mutant multiple myeloma, which makes up about half of newly diagnosed cases and responds poorly to existing drugs.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>針對一半骨髓瘤患者的 RAS 突變找到新弱點，太讚了啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>RAS 又被說成有弱點了，大家都期待好多年了，這次要真的成功喔。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-clinical-lymphoma-myeloma-leukemia">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Clinical Lymphoma Myeloma &amp; Leukemia</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-9">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.clml.2026.11</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.clml.2026.11.008" target="_blank" rel="noopener">Disease Control Matters: Infection Risk and Microbiological Findings in Multiple Myeloma</a>
+  </div>
+  <p class="article-authors">Paulsen J, Vestad H, Arnstad A, Rønning T et al.</p>
+  <p class="article-summary">A Norwegian population-based registry of 737 myeloma patients examines infection risk and microbiological findings, showing that disease control matters for infection outcomes.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>真實世界的感染資料很有參考價值，控制好骨髓瘤真的少生病耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>病控制得好就比較不會感染，這結論很合理，但我們還是會繼續開預防用藥啦。</div></div>
+</div>
+<div class="article-card" id="a-10">
+  <div class="article-meta"><span class="badge">📅 2026-12</span><span class="badge">DOI: 10.1016/j.clml.2026.12</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.clml.2026.12.014" target="_blank" rel="noopener">Real world application of the revised definition of light chain MGUS to a single center referral cohort</a>
+  </div>
+  <p class="article-authors">Ciurylo W, Butler M</p>
+  <p class="article-summary">A single-center referral cohort applies the revised definition of light chain MGUS to real-world patients who were referred after abnormal paraprotein tests.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>新定義在門診真的用得上，可以少一些不必要的轉診囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又多一個定義要記，我的腦容量已經在抗議了啦。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-journal-of-thrombosis-and-haemostasis">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Thrombosis and Haemostasis</span>
+    <span class="journal-count">26</span>
+  </div>
+  
+<div class="article-card" id="a-13">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.014" target="_blank" rel="noopener">Emicizumab prophylaxis in people with hemophilia A: summary of over 13 years of safety data on thromboembolic events and thrombotic microangiopathy</a>
+  </div>
+  <p class="article-authors">Kelsch C, Biondo J, Niggli M, Polito L et al.</p>
+  <p class="article-summary">More than 13 years of safety data on emicizumab show thromboembolic events and TMA, mainly linked to concurrent high-dose aPCC.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>十三年的安全性資料，讓我們用 emicizumab 更安心啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>記得不要和大量 aPCC 一起用喔，這課已經上很多年了齁。</div></div>
+</div>
+<div class="article-card" id="a-14">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.035" target="_blank" rel="noopener">Thrombotic rates in individuals with inherited bleeding disorders treated with concentrate or bispecific antibody. Fifteen-year EUHASS data</a>
+  </div>
+  <p class="article-authors">Makris M, Fischer K, Gatt A, Gouw S et al.</p>
+  <p class="article-summary">Fifteen years of EUHASS data quantify thrombosis rates in people with inherited bleeding disorders treated with factor concentrates or bispecific antibody.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>十五年的大資料庫，血栓風險終於有數字可以看囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>出血疾病的病人還會血栓，身體真的很會給我們出難題耶。</div></div>
+</div>
+<div class="article-card" id="a-15">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.025" target="_blank" rel="noopener">Mediation of the sex disparity in COVID-19 mortality by arterial and venous thromboembolism: a multicenter cohort study. The Dutch COVID &amp; Thrombosis Coalition</a>
+  </div>
+  <p class="article-authors">Meijs D, Visser C, Smeets M, Kempers E et al.</p>
+  <p class="article-summary">A Dutch multicenter cohort tests whether arterial and venous thromboembolism mediate the sex difference in COVID-19 mortality.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>用中介分析來解釋性別差異，設計很漂亮欸！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>COVID 都已經是過去式了，但血栓的故事還是講不完呢。</div></div>
+</div>
+<div class="article-card" id="a-16">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.008" target="_blank" rel="noopener">The Quick and Owren prothrombin time assays: characteristics and performance in clinical routine</a>
+  </div>
+  <p class="article-authors">Lindahl T, Strandberg K, Hillarp A</p>
+  <p class="article-summary">This review compares the Quick and Owren PT assays, including their reagents, calibration, and factor sensitivities, and what these differences mean for clinical performance.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>PT 的歷史與差異講得很清楚，檢驗科同仁會很愛喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>PT 這麼基本的檢驗，原來還有這麼多眉角，我之前都只看 INR 啦。</div></div>
+</div>
+<div class="article-card" id="a-17">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.019" target="_blank" rel="noopener">Staphylococcal coagulases amplify fibrinogen-dependent neutrophil extracellular trap formation by Staphylococcus aureus in human neutrophils and exacerbate early thromboinflammation in mice</a>
+  </div>
+  <p class="article-authors">Zalghout S, Bomhals K, Martens C, Stroobants M et al.</p>
+  <p class="article-summary">Staphylococcal coagulases amplify fibrinogen-dependent NET formation by S. aureus in human neutrophils and worsen early thromboinflammation in mice.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>細菌怎麼操縱凝血跟嗜中性球，機轉超精彩的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>金黃葡萄球菌真的是全能選手，連凝血系統都被它玩弄了。</div></div>
+</div>
+<div class="article-card" id="a-18">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.021" target="_blank" rel="noopener">Platelet NLRP3 signaling promotes thromboinflammation and organ injury in sepsis</a>
+  </div>
+  <p class="article-authors">Dai Y, Wang C, Fu P, Zhen S et al.</p>
+  <p class="article-summary">Platelet NLRP3 signaling contributes to thromboinflammation and organ injury in sepsis models.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>血小板 NLRP3 是敗血症新標的，很有前景耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>血小板原來不只會凝血，還會幫忙搞炎症，真是多才多藝欸。</div></div>
+</div>
+<div class="article-card" id="a-19">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.07</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.07.028" target="_blank" rel="noopener">Global multicenter study establishes the reference range for ISTH Bleeding Assessment Tool scores in individuals under 18 years: communication from the SSC of the ISTH</a>
+  </div>
+  <p class="article-authors">Tera Y, Babensee R, Ekhtiar A, Darwish A et al.</p>
+  <p class="article-summary">A global multicenter study establishes reference ranges for ISTH BAT scores in individuals under 18, replacing the single 0-2 cutoff used for all minors.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>兒童出血評估終於有專屬參考值了，臨床上很實用喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來以前一刀切的 0-2 對小孩不太準，我們都用錯好多年囉。</div></div>
+</div>
+<div class="article-card" id="a-21">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.005" target="_blank" rel="noopener">Plasma neutrophil gelatinase-associated lipocalin levels and risk of future incident venous thromboembolism</a>
+  </div>
+  <p class="article-authors">Eide N, Morelli V, Ueland T, Aukrust P et al.</p>
+  <p class="article-summary">In the general population, plasma NGAL, a marker of neutrophil activation, is examined as a predictor of future incident VTE.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>嗜中性球標記可能預測 VTE，這個想法很有趣耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>又一個生物標記，臨床上會不會真的用到就看天意了啦。</div></div>
+</div>
+<div class="article-card" id="a-22">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.020" target="_blank" rel="noopener">From Hartert’s thrombelastograph to pathway-specific viscoelastic testing: a historical sketch</a>
+  </div>
+  <p class="article-authors">Wienhold J, Grottke O</p>
+  <p class="article-summary">A historical sketch traces viscoelastic testing from Hartert's 1948 thrombelastograph to modern pathway-specific assays.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>從 1948 年講到現在，血液科的歷史課超好看啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這篇適合睡前閱讀，不過保證你會愛上 TEG 喔。</div></div>
+</div>
+<div class="article-card" id="a-23">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.029" target="_blank" rel="noopener">Intravenous immunoglobulin use in heparin-induced thrombocytopenia and efficacy of early intravenous immunoglobulin compared with standard-of-care treatment</a>
+  </div>
+  <p class="article-authors">Singh J, Gorecki G, Gill P, Maples S et al.</p>
+  <p class="article-summary">A real-world study examines IVIG use in HIT and compares early IVIG with standard-of-care treatment.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>早期用 IVIG 可能有幫助，HIT 的處置多了新選項耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>IVIG 又貴又缺貨，到底什麼時候該用還是讓人很糾結啦。</div></div>
+</div>
+<div class="article-card" id="a-25">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.004" target="_blank" rel="noopener">Plasma protein profiles in bleeding disorder of unknown cause</a>
+  </div>
+  <p class="article-authors">Kronevska I, Mehic D, Kooiker A, van der Zwaan C et al.</p>
+  <p class="article-summary">Plasma proteomics is used to characterize bleeding disorder of unknown cause, looking beyond the classical hemostatic system.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>蛋白質體學來解謎，不明原因出血有機會破案囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原因不明的出血，這下連蛋白質體都出動了，真是拚啦。</div></div>
+</div>
+<div class="article-card" id="a-26">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.038" target="_blank" rel="noopener">Pathogenic mechanisms and novel experimental anti-inflammatory therapies in hemophilic arthropathy</a>
+  </div>
+  <p class="article-authors">Kavadipula P, Rao L</p>
+  <p class="article-summary">This review covers pathogenic mechanisms of hemophilic arthropathy and experimental anti-inflammatory therapies, which address a remaining unmet need despite modern prophylaxis.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>就算出血變少，關節問題還是要顧，這篇整理得很棒喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>打了預防針還是會關節壞，血友病真的很不好惹啦。</div></div>
+</div>
+<div class="article-card" id="a-27">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.006" target="_blank" rel="noopener">Effect of prothrombin complex concentrate versus frozen plasma on divalent cations and vitamin K-dependent factor function: an ex vivo mechanistic study</a>
+  </div>
+  <p class="article-authors">Jang M, Nguyen H, Butt A, Vandyck K et al.</p>
+  <p class="article-summary">An ex vivo study tests whether citrate chelation of calcium and magnesium by frozen plasma impairs vitamin K-dependent factor function compared with PCC.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>找到 PCC 勝過血漿的機轉線索，很漂亮耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>原來血漿裡的檸檬酸在偷偷搞鬼，真是藏得很深欸。</div></div>
+</div>
+<div class="article-card" id="a-28">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.009" target="_blank" rel="noopener">Type 2M von Willebrand disease mutations impair platelet adhesion through distinct effects involving enhanced A1/A2 interactions</a>
+  </div>
+  <p class="article-authors">Fang J, Chen Y, Fang Y, Wu J et al.</p>
+  <p class="article-summary">Type 2M VWD mutations impair platelet adhesion through distinct mechanisms involving enhanced A1/A2 interactions.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>2M 型 VWD 的機轉又更清楚了，基礎研究很扎實喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>A1 跟 A2 打架打到血小板都黏不住，真的很會內耗啦。</div></div>
+</div>
+<div class="article-card" id="a-29">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.015" target="_blank" rel="noopener">Combination of thrombopoietin receptor agonists and rituximab in relapsed/refractory immune thrombocytopenia: a multicenter real-world study</a>
+  </div>
+  <p class="article-authors">Tian H, Song X, Huang Y, Zhou L et al.</p>
+  <p class="article-summary">A multicenter real-world study evaluates efficacy, safety and response predictors of TPO-RA plus rituximab in relapsed/refractory ITP.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>難治型 ITP 多了一個組合選項，病人有福囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>TPO-RA 加 rituximab，這組合我們門診早就默默在用了吧。</div></div>
+</div>
+<div class="article-card" id="a-30">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.004" target="_blank" rel="noopener">FRONTIER5: safety and patient experience of a direct switch from emicizumab to denecimig (Mim8) in patients with hemophilia A with or without inhibitors</a>
+  </div>
+  <p class="article-authors">Hermans C, Benson G, Matino D, Nogami K et al.</p>
+  <p class="article-summary">FRONTIER5 assesses a direct switch from emicizumab to denecimig (Mim8) in hemophilia A with or without inhibitors, focusing on safety and patient experience.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>不用洗脫期直接換藥，病人超方便的啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>血友病新藥一個接一個，我的藥名記憶體快爆了喔。</div></div>
+</div>
+<div class="article-card" id="a-31">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.016" target="_blank" rel="noopener">The role of platelet aggregation and activation as biomarkers for delayed cerebral ischemia after aneurysmal subarachnoid hemorrhage</a>
+  </div>
+  <p class="article-authors">Cook R, Dienel A, Peesh P, Wroe W et al.</p>
+  <p class="article-summary">Longitudinal platelet aggregation, activation, and morphology are assessed as biomarkers for delayed cerebral ischemia after aneurysmal subarachnoid hemorrhage.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>血小板可以當 DCI 的預警指標，很有創意耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>從血液科看腦出血，我們什麼都想插一腳齁。</div></div>
+</div>
+<div class="article-card" id="a-32">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.010" target="_blank" rel="noopener">Not immature, but perfect for age: the hemostatic system of infants and children as a physiological masterclass</a>
+  </div>
+  <p class="article-authors">Ignjatovic V, Attard C, Bruzek S, Betensky M et al.</p>
+  <p class="article-summary">This perspective argues that the hemostatic system of infants and children is not immature but physiologically well adapted to age.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>小孩的凝血系統不是不成熟，而是剛剛好，這個觀點好可愛喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>我們以前都叫人家不成熟，原來是我們太沒禮貌了啦。</div></div>
+</div>
+<div class="article-card" id="a-33">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.07</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.07.027" target="_blank" rel="noopener">Laboratory viral test positivity is not associated with increased venous thromboembolism risk among patients presenting with acute respiratory illnesses to United States emergency departments</a>
+  </div>
+  <p class="article-authors">Korzeniewski S, Kabrhel C, Mark Courtney D, Ngai K et al.</p>
+  <p class="article-summary">In US emergency departments, laboratory-confirmed viral infection was not associated with increased VTE risk among patients with acute respiratory illness.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>不用對病毒陽性的病人額外擔心 VTE，很安心耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>結論是沒有關聯，好像白忙一場，但陰性結果也是結果啦。</div></div>
+</div>
+<div class="article-card" id="a-34">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.002" target="_blank" rel="noopener">Heparin–platelet endothelial aggregation receptor 1 interaction contributes to platelet activation by heparin-induced thrombocytopenia antibodies</a>
+  </div>
+  <p class="article-authors">Buka R, Manickam J, Lagonotte H, Martin E et al.</p>
+  <p class="article-summary">Heparin interaction with PEAR1 contributes to platelet activation by HIT antibodies, adding to the classical PF4 mechanism.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>HIT 的機轉多了一塊拼圖，PEAR1 登場啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>HIT 已經夠複雜了，現在又多出一個受體，要讓我們怎麼記啦。</div></div>
+</div>
+<div class="article-card" id="a-37">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.018" target="_blank" rel="noopener">Platelet membrane protrusions: roles in hemostasis and beyond</a>
+  </div>
+  <p class="article-authors">Wolff M, Owczarek C, Greinacher A</p>
+  <p class="article-summary">This review describes platelet membrane protrusions formed under shear stress and their roles in hemostasis and platelet-leukocyte crosstalk.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>血小板的小突起原來這麼重要，圖一定很美喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>血小板長出各種突起，看起來像在比誰比較奇怪欸。</div></div>
+</div>
+<div class="article-card" id="a-39">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.017" target="_blank" rel="noopener">Platelet peptidylarginine deiminase 4 is not essential for platelet function in homeostasis or fibrosis during normal aging</a>
+  </div>
+  <p class="article-authors">Bomhals K, Kraisin S, Spalart V, Livada A et al.</p>
+  <p class="article-summary">Platelet PAD4 is not essential for platelet function in homeostasis or for fibrosis during normal aging, in contrast to systemic PAD4 deficiency.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>陰性結果也很有價值，幫大家釐清了 PAD4 的角色喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>血小板 PAD4 沒你想的那麼重要，假說又被打臉一次啦。</div></div>
+</div>
+<div class="article-card" id="a-40">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.034" target="_blank" rel="noopener">Coactivators YAP and TAZ contribute differently to the transcriptional regulation of VWF in endothelial cells</a>
+  </div>
+  <p class="article-authors">O’Donnell M, Guglya A, Ghorbanpour E, Tijet N et al.</p>
+  <p class="article-summary">YAP and TAZ regulate VWF transcription in endothelial cells in distinct ways, which may help explain why VWF expression differs across vascular beds.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有人來解釋 VWF 在不同血管床為什麼表現不一樣了，好有趣喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>YAP 跟 TAZ 明明是好兄弟，結果對 VWF 各做各的，真的是貌合神離齁。</div></div>
+</div>
+<div class="article-card" id="a-41">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.013" target="_blank" rel="noopener">Venous thromboembolism prophylaxis of pediatric patients at risk of venous thromboembolism</a>
+  </div>
+  <p class="article-authors">Whitworth H, Connor S, Gilmore H, Kiskaddon A et al.</p>
+  <p class="article-summary">This review covers VTE prophylaxis in hospitalized children at risk. Practice varies because pediatric-specific data are limited, and the authors argue that prevention strategies need improving.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>小朋友的血栓預防終於被認真討論了，這篇整理得超實用耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>兒童證據少到各家醫院各自發揮，大家都在憑感覺預防，這樣真的好嗎？</div></div>
+</div>
+<div class="article-card" id="a-42">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.012" target="_blank" rel="noopener">SLFN14: an elusive regulator of megakaryocytes and platelets in inherited thrombocytopenia</a>
+  </div>
+  <p class="article-authors">Tran M, Labarque V, Freson K</p>
+  <p class="article-summary">This article reviews SLFN14 variants as a cause of inherited thrombocytopenia and its role in regulating megakaryocytes and platelets. It is one of the 44 genes linked to this group of disorders.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>又多了解一個遺傳性血小板低下的基因，診斷越來越精準囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>已經 44 個基因了，SLFN14 還在那邊捉迷藏，名字就很難唸欸。</div></div>
+</div>
+<div class="article-card" id="a-44">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.018" target="_blank" rel="noopener">Enhanced plasmin generation due to plasminogen activator inhibitor-1 deficiency impairs regulated vascular endothelial cell motility</a>
+  </div>
+  <p class="article-authors">Sano H, Ito M, Suzuki T, Urano T et al.</p>
+  <p class="article-summary">PAI-1 deficiency increases pericellular plasmin generation and impairs regulated endothelial cell motility. This may explain the delayed wound healing and bleeding seen in congenital PAI-1 deficiency.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>把 PAI-1 缺乏的出血和傷口癒合不良講得很清楚，機轉漂亮喔！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>plasmin 多一點就讓細胞亂跑，看來凡事過猶不及啦，連血管內皮都懂。</div></div>
+</div>
+</div>
+<div class="journal-section" id="j-lancet-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Haematology</span>
+    <span class="journal-count">2</span>
+  </div>
+  
+<div class="article-card" id="a-4">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00229-2" target="_blank" rel="noopener">Do people with acute myeloid leukaemia and high-risk myelodysplastic neoplasms benefit from pretransplantation chemotherapy?</a>
+  </div>
+  <p class="article-authors">Copelan E, Avalos B, Gale R</p>
+  <p class="article-summary">This commentary questions whether pretransplant chemotherapy benefits patients with AML or high-risk MDS who are planned for transplant, given that the rationale rests on lower relapse after transplant in remission.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>這個問題問得好，直接移植說不定可以少受一輪化療的苦耶！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>做了幾十年的常規，現在才來問要不要做，有點晚但總比不問好吧。</div></div>
+</div>
+<div class="article-card" id="a-6">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00217-6" target="_blank" rel="noopener">Sickle cell disease trials redefined: towards unified clinical endpoints through an international consensus</a>
+  </div>
+  <p class="article-authors">Yassin M, Shah N, Campbell A, AlKindi S et al.</p>
+  <p class="article-summary">An international expert consensus proposes unified clinical endpoints and definitions for sickle cell disease trials, especially for vaso-occlusive complications.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>終於有統一的終點定義了，以後各試驗結果比較起來輕鬆多囉！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>共識文件一出，以後再也不能說終點定義不一樣來解釋結果了喔。</div></div>
+</div>
+</div>
+<details class="other-block">
+  <summary><b>1</b> more, judged not hematology-related (solid-tumor
+    oncology, general medicine, policy and news)</summary>
+  
+<div class="journal-section" id="o-lancet-oncology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Oncology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-8">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s1470-2045(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1470-2045(26)00536-x" target="_blank" rel="noopener">Long-term overall survival with first-line PD-L1 or PD-1 inhibition with or without chemotherapy versus chemotherapy alone for advanced non-small-cell lung cancer with low-positive PD-L1 expression: a systematic review and reconstructed individual patient data meta-analysis</a>
+  </div>
+  <p class="article-authors">Di Federico A, Mantuano F, Stumpo S, Danielli L et al.</p>
+  <p class="article-summary">A reconstructed IPD meta-analysis compares long-term OS of PD-(L)1 inhibition with or without chemotherapy versus chemotherapy alone in NSCLC with PD-L1 1-49%. It addresses the absence of direct randomized comparisons.</p>
+  <div class="ai-box"><div class="comment-card hehe"><span class="comment-label">嘻嘻 😄</span>長期存活資料整理得很完整，肺癌組一定很開心啦！</div><div class="comment-card nohehe"><span class="comment-label">不嘻嘻 🙄</span>這篇跟血液科的距離大概是一個肺葉吧，我們就輕輕路過囉。</div></div>
+</div>
+</div>
+</details>
+<details class="noabs-block">
+  <summary><b>11</b> with no abstract, so no summary (letters, editorials,
+    corrections and some early articles): titles only</summary>
+  
+<div class="journal-section" id="n-american-journal-of-hematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">American Journal of Hematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-11">
+  <div class="article-meta"><span class="badge">📅 2026-12-30</span><span class="badge">DOI: 10.1002/ajh.70587</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1002/ajh.70587" target="_blank" rel="noopener">Comment on Boccadifuoco et al.'s “The Presence and Percentage of Circulating Nucleated Red Blood Cells Reveal Distinct Characteristics in Adults With Sickle Cell Disease”</a>
+  </div>
+  <p class="article-authors">Merrion C, Ortuno‐Cabrero A, Mullally R, Drasar E et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-european-journal-of-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">European Journal of Haematology</span>
+    <span class="journal-count">1</span>
+  </div>
+  
+<div class="article-card" id="a-12">
+  <div class="article-meta"><span class="badge">📅 2026-12-30</span><span class="badge">DOI: 10.1111/ejh.70402</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1111/ejh.70402" target="_blank" rel="noopener">When Was the Inhibitor Peak Reached? Interpreting the 200 BU / mL Threshold in Immune Tolerance Induction</a>
+  </div>
+  <p class="article-authors">Rodríguez López M, Calviño Suarez M, Ruben Davoli M, Nuñez Vázquez R et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-journal-of-thrombosis-and-haemostasis">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Journal of Thrombosis and Haemostasis</span>
+    <span class="journal-count">6</span>
+  </div>
+  
+<div class="article-card" id="a-20">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.09</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.09.043" target="_blank" rel="noopener">Platelet versus neutrophil protein arginine deiminase 4: neutrophils still take the lead</a>
+  </div>
+  <p class="article-authors">van der Wal D</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-24">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.011" target="_blank" rel="noopener">Feeling the flow: yes-associated protein/transcriptional coactivator with PDZ-binding motif–TEAD signaling as a mechanical rheostat for endothelial von Willebrand factor</a>
+  </div>
+  <p class="article-authors">Sadler B</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-35">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s1538-7836(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s1538-7836(26)00796-8" target="_blank" rel="noopener">Announcements</a>
+  </div>
+  
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-36">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.017" target="_blank" rel="noopener">Artificial intelligence and machine learning in hemostasis and thrombosis: empowering our community for the next era</a>
+  </div>
+  <p class="article-authors">Sivapalaratnam S, Ignjatovic V, Freson K, Meijers J et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-38">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.003" target="_blank" rel="noopener">From critically Ill cohorts to real-world emergency department cohorts: reassessing the link between respiratory viral infection and venous thromboembolism</a>
+  </div>
+  <p class="article-authors">Maughan B, Jarman A, de Wit K</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-43">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/j.jtha.2026.10</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/j.jtha.2026.10.001" target="_blank" rel="noopener">When is a “normal” bleeding score normal in children?</a>
+  </div>
+  <p class="article-authors">Zia A</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+<div class="journal-section" id="n-lancet-haematology">
+  <div class="journal-header">
+    <span class="journal-icon">📋</span>
+    <span class="journal-title">Lancet Haematology</span>
+    <span class="journal-count">3</span>
+  </div>
+  
+<div class="article-card" id="a-3">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00333-9" target="_blank" rel="noopener">New momentum in primary CNS lymphoma</a>
+  </div>
+  <p class="article-authors">The Lancet Haematology</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-5">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00328-5" target="_blank" rel="noopener">Identifying gaps in the haematology health equity literature</a>
+  </div>
+  <p class="article-authors">Lu B, Troyer J, Lapite A, Weyand A et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+<div class="article-card" id="a-7">
+  <div class="article-meta"><span class="badge">📅 2027-01</span><span class="badge">DOI: 10.1016/s2352-3026(26)</span><span class="badge">CrossRef</span></div>
+  <div class="article-title">
+    <a href="https://doi.org/10.1016/s2352-3026(26)00195-x" target="_blank" rel="noopener">A spontaneously regressing orbital mass in an adolescent</a>
+  </div>
+  <p class="article-authors">Martin J, Dourthe M, Bergaoui K, Jonca B et al.</p>
+  <p class="article-summary" style="font-style:italic;opacity:.55">No abstract available — AI summary skipped.</p>
+  
+</div>
+</div>
+</details>
+</main>
+
+<footer class="site-footer">
+  Generated 2027-01-01 03:48 UTC · AI summaries by Claude Sonnet 5.5<br>
+  Sources: Nature RSS · NEJM RSS · CrossRef API
+</footer>
+</body>
+</html>
